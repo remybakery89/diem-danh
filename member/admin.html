@@ -451,7 +451,7 @@ function renderAttendanceTable() {
     if (stFilter === 'PRESENT') matchSt = m.daDiemDanh;
     if (stFilter === 'ABSENT') matchSt = !m.daDiemDanh;
     if (stFilter === 'PERMIT') matchSt = m.vang && m.loaiVang === 'PHÉP';
-    if (stFilter === 'UNPERMITTED') matchSt = m.vang && m.loaiVang === 'KHÔNG PHÉP';
+    if (stFilter === 'UNPERMITTED') matchSt = !m.daDiemDanh && !(m.vang && m.loaiVang === 'PHÉP');
     return matchQ && matchSt;
   });
 
@@ -474,10 +474,9 @@ function renderAttendanceTable() {
       </thead>
       <tbody>
         ${filtered.map((m, i) => {
-          let badge = '<span class="badge absent">Chưa quét</span>';
+          let badge = '<span class="badge danger-badge">🔴 Không phép</span>';
           if (m.daDiemDanh) badge = '<span class="badge present">✓ Có mặt</span>';
           else if (m.vang && m.loaiVang === 'PHÉP') badge = '<span class="badge permit">🟡 Vắng phép</span>';
-          else if (m.vang && m.loaiVang === 'KHÔNG PHÉP') badge = '<span class="badge danger-badge">🔴 Không phép</span>';
 
           const warnTxt = m.canhBaoChuyenCan ? '<span style="color:#dc2626; font-weight:bold; display:block;">⚠️ Cảnh báo</span>' : '';
           let action = '—';
@@ -508,22 +507,50 @@ function renderAttendanceTable() {
 async function setPermit(ma) {
   if (!confirm('Cho phép ca viên này vắng buổi hiện tại?')) return;
   try {
-    await jsonp({ api: 'admin_set_absence', password: adminPassword, maBuoi: currentSession, ma: ma, loaiVang: 'PHÉP' });
+    const r = await jsonp({ api: 'admin_set_absence', password: adminPassword, maBuoi: currentSession, ma: ma, loaiVang: 'PHÉP' });
+    if (!r.success) return alert(r.message || 'Lỗi cập nhật.');
+    
     const m = attendanceMembers.find(x => x.ma === ma);
-    if (m) { m.vang = true; m.loaiVang = 'PHÉP'; }
+    if (m) {
+      // Nếu trước đó chưa có phép thì chuyển 1 buổi từ Không phép -> Có phép
+      if (!(m.vang && m.loaiVang === 'PHÉP')) {
+        m.vangPhepThang = (Number(m.vangPhepThang) || 0) + 1;
+        if ((Number(m.vangKhongPhepThang) || 0) > 0) {
+          m.vangKhongPhepThang = Number(m.vangKhongPhepThang) - 1;
+        }
+      }
+      m.vang = true;
+      m.loaiVang = 'PHÉP';
+      // Tính lại cờ cảnh báo chuyên cần (KP >= 1 hoặc P >= 2)
+      m.canhBaoChuyenCan = (m.vangKhongPhepThang >= 1 || m.vangPhepThang >= 2);
+    }
     renderAttendanceTable();
   } catch(e) { alert(e.message); }
 }
 
 async function clearAbsence(ma) {
-  if (!confirm('Hủy trạng thái vắng phép ca viên này?')) return;
+  if (!confirm('Hủy trạng thái vắng phép ca viên này (chuyển thành Không phép)?')) return;
   try {
-    await jsonp({ api: 'admin_clear_absence', password: adminPassword, maBuoi: currentSession, ma: ma });
+    const r = await jsonp({ api: 'admin_clear_absence', password: adminPassword, maBuoi: currentSession, ma: ma });
+    if (!r.success) return alert(r.message || 'Lỗi cập nhật.');
+    
     const m = attendanceMembers.find(x => x.ma === ma);
-    if (m) { m.vang = false; m.loaiVang = ''; }
+    if (m) {
+      // Đảo ngược lại: trừ 1 Có phép và cộng 1 Không phép
+      if (m.vang && m.loaiVang === 'PHÉP') {
+        if ((Number(m.vangPhepThang) || 0) > 0) {
+          m.vangPhepThang = Number(m.vangPhepThang) - 1;
+        }
+        m.vangKhongPhepThang = (Number(m.vangKhongPhepThang) || 0) + 1;
+      }
+      m.vang = true;
+      m.loaiVang = 'KHÔNG PHÉP';
+      m.canhBaoChuyenCan = (m.vangKhongPhepThang >= 1 || m.vangPhepThang >= 2);
+    }
     renderAttendanceTable();
   } catch(e) { alert(e.message); }
 }
+
 
 function printAttendance() { window.print(); }
 function exportAttendanceCSV() {
