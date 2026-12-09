@@ -5,18 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <title>Ca Viên - SCYC</title>
   <link rel="manifest" href="manifest.json">
-
-  <!-- Cấu hình Web App (PWA) -->
   <meta name="theme-color" content="#1967d2">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Ca Viên SCYC">
 
-  <!-- Thư viện vẽ QR nội bộ -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-
 
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -26,7 +22,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       color: #1c1e21;
     }
-
     .wrap {
       max-width: 480px;
       margin: 0 auto;
@@ -35,8 +30,6 @@
       flex-direction: column;
       position: relative;
     }
-
-    /* Thanh thông báo Offline */
     #offlineBar {
       display: none;
       background: #f59e0b;
@@ -49,8 +42,6 @@
       top: 0;
       z-index: 100;
     }
-
-    /* Màn hình đăng nhập */
     .auth-card {
       background: #fff;
       border-radius: 24px;
@@ -90,7 +81,6 @@
     .btn-main:disabled { opacity: 0.6; }
     .auth-err { color: #dc2626; font-size: 13px; margin-top: 10px; min-height: 18px; }
 
-    /* Giao diện chính */
     .top-header {
       background: #fff;
       padding: 16px;
@@ -101,8 +91,8 @@
     }
     .user-badge { display: flex; align-items: center; gap: 10px; }
     .user-avatar {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       background: #eaf2ff;
       color: #1967d2;
       font-weight: 800;
@@ -111,33 +101,32 @@
       align-items: center;
       justify-content: center;
       font-size: 18px;
+      overflow: hidden;
+      flex-shrink: 0;
     }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .user-name { font-weight: 700; font-size: 16px; }
-    .user-sub { font-size: 13px; color: #65676b; }
+    .user-sub { font-size: 12.5px; color: #65676b; }
+    .header-btns { display: flex; gap: 6px; }
     .btn-logout {
       background: #f0f2f5;
       border: 0;
-      padding: 8px 12px;
+      padding: 8px 10px;
       border-radius: 8px;
       font-weight: 600;
       color: #4b4f56;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
     }
 
-    /* Tab nội dung */
-    .main-content {
-      flex: 1;
-      padding: 16px 14px 80px;
-    }
+    .main-content { flex: 1; padding: 16px 14px 84px; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* Thẻ QR */
     .qr-card {
       background: #fff;
       border-radius: 20px;
-      padding: 24px 16px;
+      padding: 22px 16px;
       text-align: center;
       box-shadow: 0 4px 18px rgba(0,0,0,0.06);
     }
@@ -158,7 +147,6 @@
     .qr-code-txt { font-family: monospace; font-size: 22px; font-weight: 800; color: #1967d2; letter-spacing: 1px; }
     .qr-hint { color: #65676b; font-size: 13px; margin-top: 8px; }
 
-    /* Danh sách chương trình */
     .program-card {
       background: #fff;
       border-radius: 16px;
@@ -168,7 +156,7 @@
       border-left: 5px solid #1967d2;
     }
     .program-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
-    .program-meta { font-size: 13px; color: #65676b; line-height: 1.5; margin-bottom: 12px; }
+    .program-meta { font-size: 13px; color: #65676b; line-height: 1.55; margin-bottom: 12px; }
     .badge {
       display: inline-block;
       padding: 4px 8px;
@@ -180,7 +168,6 @@
     .badge-open { background: #dcfce7; color: #166534; }
     .badge-closed { background: #fee2e2; color: #991b1b; }
 
-    /* Thanh Menu Tab dưới cùng */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -188,7 +175,7 @@
       right: 0;
       max-width: 480px;
       margin: 0 auto;
-      height: 60px;
+      height: 62px;
       background: #fff;
       display: flex;
       border-top: 1px solid #e4e6eb;
@@ -213,34 +200,56 @@
     .nav-item.active { color: #1967d2; font-weight: 700; }
     .nav-item span.icon { font-size: 19px; }
 
-    /* Modal phóng to QR */
+    /* Modal chung */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.85);
+      background: rgba(0,0,0,0.75);
       z-index: 999;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
     }
     .modal-box {
       background: #fff;
-      padding: 24px;
+      padding: 22px 20px;
       border-radius: 20px;
       text-align: center;
-      max-width: 320px;
+      max-width: 380px;
       width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
     }
-    .modal-qr { width: 260px; height: 260px; margin: 0 auto 12px; }
+    .modal-qr { width: 250px; height: 250px; margin: 0 auto 12px; }
     .modal-qr canvas, .modal-qr img { width: 100% !important; height: 100% !important; }
+
+    /* Radio & Checkbox cards cho chọn xe / điểm đón */
+    .choice-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 2px solid #e4e6eb;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .choice-option:has(input:checked) {
+      border-color: #1967d2;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .choice-option input { width: 18px; height: 18px; accent-color: #1967d2; }
   </style>
 </head>
 <body>
 
 <div class="wrap">
-  <!-- Thanh trạng thái Offline -->
   <div id="offlineBar">⚠️ Mất kết nối mạng - Đang xem Offline</div>
 
   <!-- 1. MÀN HÌNH ĐĂNG NHẬP -->
@@ -255,35 +264,37 @@
     </div>
 
     <div class="form-group">
-      <label>4 số cuối điện thoại</label>
-      <input type="password" id="loginLast4" class="input-field" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="current-password">
+      <label>Mật khẩu <span style="font-weight:400; color:#6b7280;">(Mặc định: 4 số cuối SĐT)</span></label>
+      <input type="password" id="loginPassword" class="input-field" placeholder="••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')handleLogin()">
     </div>
 
     <button id="loginBtn" class="btn-main" onclick="handleLogin()">ĐĂNG NHẬP</button>
     <div id="authErr" class="auth-err"></div>
   </div>
 
-  <!-- 2. GIAO DIỆN CHÍNH (KHI ĐÃ ĐĂNG NHẬP) -->
+  <!-- 2. GIAO DIỆN CHÍNH -->
   <div id="mainApp" style="display:none">
     <div class="top-header">
       <div class="user-badge">
-        <div class="user-avatar" id="avatarTxt">SC</div>
+        <div class="user-avatar" id="avatarWrap">SC</div>
         <div>
           <div class="user-name" id="profileName">-</div>
           <div class="user-sub"><span id="profileBe">-</span> • <span id="profileCode">-</span></div>
         </div>
       </div>
-      <button class="btn-logout" onclick="handleLogout()">Thoát</button>
+      <div class="header-btns">
+        <button class="btn-logout" onclick="openChangePassModal(false)">🔑 Đổi MK</button>
+        <button class="btn-logout" onclick="handleLogout()">Thoát</button>
+      </div>
     </div>
 
     <div class="main-content">
-            <!-- TAB 1: THẺ QR CÁ NHÂN & QUÉT QR BUỔI -->
+      <!-- TAB 1: THẺ QR & QUÉT QR BUỔI -->
       <div id="tabQR" class="tab-pane active">
         <button id="btnEnablePush" onclick="subscribeUserPush()" style="display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-bottom:12px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:12px; border-radius:12px; font-weight:700; font-size:13px; cursor:pointer;">
           <span>🔔</span> <span>Bật thông báo đẩy về điện thoại</span>
         </button>
 
-        <!-- BẢNG TIN THÔNG BÁO NỘI BỘ -->
         <div id="bulletinWrap" style="display:none; margin-bottom:16px;"></div>
 
         <!-- THANH CHUYỂN CHẾ ĐỘ QR -->
@@ -296,7 +307,6 @@
           </button>
         </div>
 
-        <!-- CHẾ ĐỘ 1: MÃ QR CÁ NHÂN -->
         <div id="subMyQR">
           <div class="qr-card">
             <div style="font-size: 14px; font-weight: 700; color: #65676b;">MÃ ĐIỂM DANH CÁ NHÂN</div>
@@ -308,11 +318,10 @@
           </div>
 
           <div style="margin-top: 16px; background:#fff; border-radius:16px; padding:16px; font-size:13px; color:#4b4f56; line-height:1.6;">
-            📌 <strong>Lưu ý:</strong> Bạn có thể mở thẻ QR này ngay cả khi <strong>không có kết nối mạng (Offline)</strong>. Hãy lưu trang này vào Màn hình chính của điện thoại để mở quét điểm danh nhanh nhất!
+            📌 <strong>Lưu ý:</strong> Bạn có thể mở thẻ QR này ngay cả khi <strong>không có kết nối mạng (Offline)</strong>. Hãy lưu trang này vào Màn hình chính của điện thoại để mở nhanh nhất!
           </div>
         </div>
 
-        <!-- CHẾ ĐỘ 2: CAMERA QUÉT MÃ QR BUỔI -->
         <div id="subScanSession" style="display:none;">
           <div class="qr-card" style="padding:18px 14px;">
             <div style="font-size:15px; font-weight:800; color:#1967d2; margin-bottom:4px;">ĐIỂM DANH TỰ ĐỘNG</div>
@@ -330,29 +339,38 @@
         </div>
       </div>
 
-
-      <!-- TAB 2: ĐĂNG KÝ SỰ KIỆN -->
+      <!-- TAB 2: ĐĂNG KÝ CHƯƠNG TRÌNH -->
       <div id="tabEvents" class="tab-pane">
         <div id="programList">
           <div style="text-align:center; padding:30px; color:#65676b;">Đang tải danh sách chương trình...</div>
         </div>
       </div>
 
-      <!-- TAB 3: ĐÃ ĐĂNG KÝ -->
+      <!-- TAB 3: ĐÃ ĐĂNG KÝ & LỊCH SỬ THAM GIA -->
       <div id="tabHistory" class="tab-pane">
+        <div style="font-weight:800; font-size:15px; color:#1967d2; margin-bottom:10px;">📋 Trạng thái đăng ký các chương trình</div>
         <div id="myRegistrations">
-          <div style="text-align:center; padding:30px; color:#65676b;">Đang tải lịch sử đăng ký...</div>
+          <div style="text-align:center; padding:20px; color:#65676b;">Đang tải...</div>
+        </div>
+
+        <div style="font-weight:800; font-size:15px; color:#166534; margin:20px 0 10px;">✅ Lịch sử đã tham gia (Đã điểm danh)</div>
+        <div id="myParticipationHistory">
+          <div style="text-align:center; padding:20px; color:#65676b;">Đang tải...</div>
         </div>
       </div>
 
-      <!-- TAB 4: BỔN MẠNG & SINH NHẬT -->
+      <!-- TAB 4: BỔN MẠNG & SINH NHẬT (ẨN NĂM SINH + XUẤT DANH SÁCH) -->
       <div id="tabCelebrations" class="tab-pane">
         <div style="background:#fff; border-radius:16px; padding:16px; box-shadow:0 2px 10px rgba(0,0,0,0.04);">
-          <div style="font-weight:700; margin-bottom:10px; font-size:16px; color:#1967d2;">🎂 Lễ Bổn Mạng & Sinh Nhật</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div style="font-weight:700; font-size:16px; color:#1967d2;">🎂 Bổn Mạng & Sinh Nhật</div>
+            <button onclick="exportCelebrationsCSV()" style="background:#166534; color:#fff; border:0; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">📥 Xuất DS</button>
+          </div>
           <div style="display:flex; gap:8px; margin-bottom:12px;">
             <select id="celebMonthSelect" class="input-field" style="height:40px; font-size:14px;" onchange="renderCelebrations()">
               <option value="CUR">Tháng này</option>
               <option value="NEXT">Tháng tới</option>
+              <option value="ALL_MONTHS">Cả năm</option>
             </select>
             <select id="celebTypeSelect" class="input-field" style="height:40px; font-size:14px;" onchange="renderCelebrations()">
               <option value="ALL">Tất cả</option>
@@ -386,7 +404,7 @@
       </div>
       <div class="nav-item" onclick="switchTab('tabHistory', this)">
         <span class="icon">📝</span>
-        <span>Đã đăng ký</span>
+        <span>Lịch sử</span>
       </div>
       <div id="navCelebrations" class="nav-item" style="display:none;" onclick="switchTab('tabCelebrations', this)">
         <span class="icon">🎂</span>
@@ -408,6 +426,77 @@
       <button class="btn-main" onclick="hideBigQR()">ĐÓNG</button>
     </div>
   </div>
+
+  <!-- MODAL BẮT BUỘC ĐỔI MẬT KHẨU LẦN ĐẦU / ĐỔI MẬT KHẨU -->
+  <div id="changePassModal" class="modal" style="display:none">
+    <div class="modal-box" style="text-align:left;">
+      <div style="text-align:center; font-size:36px; margin-bottom:6px;">🔐</div>
+      <h3 style="margin:0 0 6px; text-align:center; color:#1967d2;" id="cpTitle">Đổi Mật Khẩu Bảo Mật</h3>
+      <p style="font-size:13px; color:#4b5563; text-align:center; margin-bottom:16px;" id="cpDesc">
+        Theo quy định bảo mật của ca đoàn, vui lòng đổi mật khẩu mới (khác 4 số cuối SĐT mặc định) trong lần đăng nhập đầu tiên.
+      </p>
+
+      <div class="form-group">
+        <label>Mật khẩu hiện tại</label>
+        <input type="password" id="cpOldPass" class="input-field" placeholder="Nhập mật khẩu hiện tại">
+      </div>
+      <div class="form-group">
+        <label>Mật khẩu mới (tối thiểu 6 ký tự)</label>
+        <input type="password" id="cpNewPass" class="input-field" placeholder="Nhập mật khẩu mới">
+      </div>
+      <div class="form-group">
+        <label>Xác nhận mật khẩu mới</label>
+        <input type="password" id="cpConfirmPass" class="input-field" placeholder="Nhập lại mật khẩu mới">
+      </div>
+
+      <div id="cpError" style="color:#dc2626; font-size:13px; margin-bottom:8px;"></div>
+      <button class="btn-main" id="cpSubmitBtn" onclick="submitChangePassword()">XÁC NHẬN ĐỔI MẬT KHẨU</button>
+      <button id="cpCancelBtn" onclick="closeChangePassModal()" style="width:100%; height:42px; background:#e5e7eb; color:#374151; border:0; border-radius:12px; font-weight:700; margin-top:8px; cursor:pointer;">Để sau</button>
+    </div>
+  </div>
+
+  <!-- MODAL MULTIPLE CHOICE ĐIỂM ĐÓN XE & NHẬP LÝ DO -->
+  <div id="regChoiceModal" class="modal" style="display:none" onclick="closeRegChoiceModal()">
+    <div class="modal-box" style="text-align:left;" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 6px; color:#1967d2;" id="rcTitle">Xác nhận đăng ký</h3>
+      <div style="font-size:13px; color:#6b7280; margin-bottom:14px;" id="rcSub"></div>
+
+      <!-- Khu vực cảnh báo đỏ khi đổi ĐI -> KHÔNG ĐI -->
+      <div id="rcWarningBanner" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:12px; border-radius:12px; font-size:13px; line-height:1.5; margin-bottom:14px;">
+        🚨 <strong>CẢNH BÁO THAY ĐỔI TRẠNG THÁI:</strong><br>
+        Bạn đang chuyển từ <b>ĐI</b> sang <b>KHÔNG ĐI</b>. Hệ thống sẽ gửi lưu ý khẩn trực tiếp đến Ban Điều Hành / Admin để sắp xếp lại đội hình & phương tiện!
+      </div>
+
+      <!-- Khu vực Multiple Choice Phương tiện & Điểm đón -->
+      <div id="rcTransportSection" style="display:none; margin-bottom:14px;">
+        <div style="font-weight:700; font-size:13px; margin-bottom:8px; color:#111827;">1. Chọn phương tiện di chuyển:</div>
+        <label class="choice-option">
+          <input type="radio" name="rcTransportType" value="XE CHUNG" checked onchange="togglePickupChoiceList()">
+          <span>🚌 Đi XE CHUNG của ca đoàn</span>
+        </label>
+        <label class="choice-option">
+          <input type="radio" name="rcTransportType" value="XE RIÊNG" onchange="togglePickupChoiceList()">
+          <span>🏍️ Tự túc XE RIÊNG</span>
+        </label>
+
+        <div id="rcPickupListWrap" style="margin-top:12px;">
+          <div style="font-weight:700; font-size:13px; margin-bottom:8px; color:#111827;">2. Chọn điểm đón xe tập trung:</div>
+          <div id="rcPickupOptions"></div>
+        </div>
+      </div>
+
+      <!-- Khu vực nhập lý do -->
+      <div id="rcReasonSection" style="display:none; margin-bottom:14px;">
+        <label style="display:block; font-weight:700; font-size:13px; margin-bottom:6px; color:#111827;" id="rcReasonLabel">Lý do cụ thể (Bắt buộc):</label>
+        <textarea id="rcReasonInput" rows="3" style="width:100%; border:2px solid #e4e6eb; border-radius:12px; padding:10px; font-family:inherit; font-size:14px;" placeholder="Nhập lý do gửi Ban Điều Hành..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button onclick="closeRegChoiceModal()" style="flex:1; height:44px; background:#e5e7eb; color:#374151; border:0; border-radius:12px; font-weight:700; cursor:pointer;">Hủy</button>
+        <button id="rcConfirmBtn" onclick="confirmRegChoiceSubmit()" style="flex:1.4; height:44px; background:#1967d2; color:#fff; border:0; border-radius:12px; font-weight:700; cursor:pointer;">Xác nhận gửi</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -415,8 +504,8 @@ const API = 'https://diem-danh-api.remybakery89.workers.dev';
 let currentUser = null;
 let programs = [];
 let v5Mine = [];
+let v5ThamGia = [];
 
-/* JSONP CALL */
 function jsonp(params) {
   return new Promise((resolve, reject) => {
     if (!navigator.onLine) {
@@ -443,13 +532,12 @@ function jsonp(params) {
     document.body.appendChild(script);
   });
 }
+
 const VAPID_PUBLIC_KEY = 'BASQVHD9qn5QtEhPqyDHSyAZkP7f6Agp-m5soluQyittR-zFg0VMkhnU8rFtAU3FjIb3FRrgUxJfNdskYsoDRlw';
 
-// Kiểm tra quyền khi vào app
 function checkPushPermission() {
   const btn = document.getElementById('btnEnablePush');
   if (!btn) return;
-  // Nếu máy không hỗ trợ Push HOẶC người dùng đã Cho Phép (granted) rồi thì ẩn nút
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission === 'granted') {
     btn.style.display = 'none';
   } else {
@@ -462,85 +550,52 @@ function urlBase64ToUint8Array(base64String) {
   const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
   const rawData = window.atob(base64);
   const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
+  for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
   return outputArray;
 }
 
 async function subscribeUserPush() {
   const btn = document.getElementById('btnEnablePush');
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = '⏳ Đang khởi tạo...';
-  }
-
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang khởi tạo...'; }
   try {
-    // 1. Kiểm tra hỗ trợ
-    if (!('serviceWorker' in navigator)) {
-      throw new Error('Thiết bị chưa hỗ trợ Service Worker.');
-    }
-    if (!('PushManager' in window) && !('safari' in window)) {
-      throw new Error('Thiết bị chưa hỗ trợ Push Manager.');
-    }
-
-    // 2. Xin quyền thông báo tương thích cả iOS và Android
+    if (!('serviceWorker' in navigator)) throw new Error('Thiết bị chưa hỗ trợ Service Worker.');
     let permission = Notification.permission;
     if (permission !== 'granted') {
-      // Cách gọi song song: vừa Promise vừa Callback để iOS không bị treo
       permission = await new Promise((resolve) => {
         try {
           const p = Notification.requestPermission((res) => resolve(res));
-          if (p && p.then) {
-            p.then(resolve);
-          }
-        } catch (e) {
-          resolve(Notification.permission);
-        }
+          if (p && p.then) p.then(resolve);
+        } catch (e) { resolve(Notification.permission); }
       });
     }
+    if (permission !== 'granted') throw new Error('Bạn chưa cấp quyền thông báo.');
 
-    if (permission !== 'granted') {
-      throw new Error('Bạn chưa cấp quyền thông báo. Hãy vào Cài đặt máy > Thông báo để bật.');
-    }
-
-    // 3. Đăng ký/lấy Service Worker Registration
     let reg = await navigator.serviceWorker.getRegistration();
-    if (!reg) {
-      reg = await navigator.serviceWorker.register('../sw.js', { scope: '../' });
-    }
+    if (!reg) reg = await navigator.serviceWorker.register('../sw.js', { scope: '../' });
     await navigator.serviceWorker.ready;
 
-    // 4. Lấy hoặc tạo mới Push Subscription
     let sub = await reg.pushManager.getSubscription();
     if (!sub) {
-      const convertedVapidKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
       sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: convertedVapidKey
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
       });
     }
 
-    // 5. Gửi Subscription lên Cloudflare Worker (Dùng POST JSON chuẩn)
-    const subObj = JSON.parse(JSON.stringify(sub));
     const res = await fetch(API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         api: 'push_subscribe',
         ma: currentUser ? currentUser.ma : '',
-        subscription: subObj
+        subscription: JSON.parse(JSON.stringify(sub))
       })
     });
-
     const data = await res.json();
     if (data.success) {
-      alert('🎉 Đã kích hoạt thông báo trên iPhone thành công!');
+      alert('🎉 Đã kích hoạt thông báo thành công!');
       if (btn) btn.style.display = 'none';
-    } else {
-      throw new Error(data.message || 'Lỗi lưu thông tin máy chủ.');
-    }
-
+    } else throw new Error(data.message || 'Lỗi máy chủ.');
   } catch (err) {
     alert('Lỗi: ' + (err.message || err));
   } finally {
@@ -552,9 +607,7 @@ async function subscribeUserPush() {
 }
 
 function updateNetworkStatus() {
-  const bar = document.getElementById('offlineBar');
-  if (!navigator.onLine) { bar.style.display = 'block'; }
-  else { bar.style.display = 'none'; }
+  document.getElementById('offlineBar').style.display = navigator.onLine ? 'none' : 'block';
 }
 window.addEventListener('online', updateNetworkStatus);
 window.addEventListener('offline', updateNetworkStatus);
@@ -566,6 +619,9 @@ window.addEventListener('load', () => {
     try {
       currentUser = JSON.parse(cachedUser);
       showApp();
+      if (currentUser.mustChangePassword) {
+        openChangePassModal(true);
+      }
     } catch(e) { showLogin(); }
   } else { showLogin(); }
 });
@@ -582,9 +638,15 @@ function showApp() {
   document.getElementById('profileName').textContent = currentUser.hoTen;
   document.getElementById('profileBe').textContent = (currentUser.be || '').toUpperCase();
   document.getElementById('profileCode').textContent = currentUser.ma;
-  document.getElementById('avatarTxt').textContent = currentUser.hoTen.substring(0, 2).toUpperCase();
-  document.getElementById('displayCode').textContent = currentUser.ma;
 
+  const avatarWrap = document.getElementById('avatarWrap');
+  if (currentUser.anhDaiDien) {
+    avatarWrap.innerHTML = `<img src="${escapeHtml(currentUser.anhDaiDien)}" alt="Avatar" onerror="this.parentElement.textContent='${escapeHtml(currentUser.hoTen.substring(0, 2).toUpperCase())}'">`;
+  } else {
+    avatarWrap.textContent = currentUser.hoTen.substring(0, 2).toUpperCase();
+  }
+
+  document.getElementById('displayCode').textContent = currentUser.ma;
   drawQR(currentUser.ma);
 
   const role = (currentUser.vaiTro || '').toLowerCase();
@@ -597,9 +659,6 @@ function showApp() {
   if (navigator.onLine) {
     refreshAll();
     loadBulletins();
-  } else {
-    document.getElementById('programList').innerHTML = '<div style="text-align:center; padding:30px; color:#b45309;">⚠️ Đang ở chế độ Offline.</div>';
-    document.getElementById('myRegistrations').innerHTML = '<div style="text-align:center; padding:30px; color:#b45309;">⚠️ Đang ở chế độ Offline.</div>';
   }
 }
 
@@ -608,7 +667,81 @@ async function refreshAll() {
   await loadPrograms();
 }
 
-/* BẢNG TIN */
+/* ==================== BẮT BUỘC ĐỔI MẬT KHẨU ==================== */
+let isForcePasswordChange = false;
+
+function openChangePassModal(force = false) {
+  isForcePasswordChange = force;
+  document.getElementById('cpOldPass').value = '';
+  document.getElementById('cpNewPass').value = '';
+  document.getElementById('cpConfirmPass').value = '';
+  document.getElementById('cpError').textContent = '';
+
+  const cancelBtn = document.getElementById('cpCancelBtn');
+  if (force) {
+    document.getElementById('cpTitle').textContent = '⚠️ Bắt Buộc Đổi Mật Khẩu';
+    document.getElementById('cpDesc').textContent = 'Để bảo mật thông tin ca đoàn, bạn bắt buộc phải đổi mật khẩu mới (khác 4 số cuối SĐT mặc định) trước khi sử dụng ứng dụng.';
+    cancelBtn.style.display = 'none';
+  } else {
+    document.getElementById('cpTitle').textContent = '🔑 Đổi Mật Khẩu';
+    document.getElementById('cpDesc').textContent = 'Nhập mật khẩu hiện tại và mật khẩu mới (tối thiểu 6 ký tự).';
+    cancelBtn.style.display = 'block';
+  }
+  document.getElementById('changePassModal').style.display = 'flex';
+}
+
+function closeChangePassModal() {
+  if (isForcePasswordChange) return;
+  document.getElementById('changePassModal').style.display = 'none';
+}
+
+async function submitChangePassword() {
+  const oldPass = document.getElementById('cpOldPass').value.trim();
+  const newPass = document.getElementById('cpNewPass').value.trim();
+  const confirmPass = document.getElementById('cpConfirmPass').value.trim();
+  const errBox = document.getElementById('cpError');
+  const btn = document.getElementById('cpSubmitBtn');
+
+  errBox.textContent = '';
+  if (!oldPass || !newPass || !confirmPass) {
+    errBox.textContent = 'Vui lòng điền đầy đủ thông tin.';
+    return;
+  }
+  if (newPass.length < 6) {
+    errBox.textContent = 'Mật khẩu mới phải có ít nhất 6 ký tự.';
+    return;
+  }
+  if (newPass !== confirmPass) {
+    errBox.textContent = 'Xác nhận mật khẩu mới không khớp.';
+    return;
+  }
+
+  btn.disabled = true; btn.textContent = 'ĐANG CẬP NHẬT...';
+  try {
+    const res = await jsonp({
+      api: 'member_change_password',
+      ma: currentUser.ma,
+      oldPass: oldPass,
+      newPass: newPass
+    });
+    if (!res.success) {
+      errBox.textContent = res.message || 'Không thể đổi mật khẩu.';
+      return;
+    }
+    currentUser.mustChangePassword = false;
+    currentUser.daDoiMatKhau = true;
+    localStorage.setItem('scyc_member_user', JSON.stringify(currentUser));
+    isForcePasswordChange = false;
+    document.getElementById('changePassModal').style.display = 'none';
+    alert('✅ ' + res.message);
+  } catch (e) {
+    errBox.textContent = e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'XÁC NHẬN ĐỔI MẬT KHẨU';
+  }
+}
+
+/* ==================== BẢNG TIN ==================== */
 async function loadBulletins() {
   const wrap = document.getElementById('bulletinWrap');
   try {
@@ -635,7 +768,7 @@ async function loadBulletins() {
   } catch(e) { wrap.style.display = 'none'; }
 }
 
-/* VẼ MÃ QR */
+/* ==================== VẼ MÃ QR CÁ NHÂN ==================== */
 function drawQR(code) {
   const holder = document.getElementById('qrcodeHolder');
   holder.innerHTML = '';
@@ -648,29 +781,33 @@ function showBigQR() {
   document.getElementById('modalCode').textContent = currentUser.ma;
   const bigHolder = document.getElementById('bigQRHolder');
   bigHolder.innerHTML = '';
-  new QRCode(bigHolder, { text: currentUser.ma, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.H });
+  new QRCode(bigHolder, { text: currentUser.ma, width: 250, height: 250, correctLevel: QRCode.CorrectLevel.H });
   document.getElementById('bigQRModal').style.display = 'flex';
 }
 
 function hideBigQR() { document.getElementById('bigQRModal').style.display = 'none'; }
 
-/* ĐĂNG NHẬP / ĐĂNG XUẤT */
+/* ==================== ĐĂNG NHẬP / ĐĂNG XUẤT ==================== */
 async function handleLogin() {
   const ma = (document.getElementById('loginMa').value || '').trim().toUpperCase();
-  const last4 = (document.getElementById('loginLast4').value || '').trim();
+  const password = (document.getElementById('loginPassword').value || '').trim();
   const errBox = document.getElementById('authErr');
   const btn = document.getElementById('loginBtn');
 
-  if (!ma || !last4) { errBox.textContent = 'Vui lòng nhập đầy đủ mã và 4 số cuối SĐT.'; return; }
+  if (!ma || !password) { errBox.textContent = 'Vui lòng nhập đầy đủ mã ca viên và mật khẩu.'; return; }
   btn.disabled = true; btn.textContent = 'ĐANG ĐĂNG NHẬP...'; errBox.textContent = '';
 
   try {
-    const res = await jsonp({ api: 'registration_login', ma: ma, last4: last4 });
+    const res = await jsonp({ api: 'registration_login', ma: ma, password: password });
     if (!res.success) { errBox.textContent = res.message || 'Thông tin không chính xác.'; return; }
     currentUser = res.member;
+    currentUser.mustChangePassword = !!res.mustChangePassword;
     localStorage.setItem('scyc_member_user', JSON.stringify(currentUser));
     sessionStorage.setItem('memberRegistrationToken', currentUser.ma);
     showApp();
+    if (currentUser.mustChangePassword) {
+      openChangePassModal(true);
+    }
   } catch (err) {
     errBox.textContent = err.message || 'Lỗi kết nối.';
   } finally {
@@ -679,18 +816,19 @@ async function handleLogin() {
 }
 
 function handleLogout() {
-  if (confirm('Bạn có chắc muốn đăng xuất? (Mã QR offline sẽ bị xóa khỏi máy)')) {
+  if (confirm('Bạn có chắc muốn đăng xuất?')) {
     localStorage.removeItem('scyc_member_user');
     sessionStorage.removeItem('memberRegistrationToken');
     currentUser = null;
     document.getElementById('loginMa').value = '';
-    document.getElementById('loginLast4').value = '';
+    document.getElementById('loginPassword').value = '';
     showLogin();
   }
 }
 
-/* CHUYỂN TAB */
+/* ==================== CHUYỂN TAB ==================== */
 function switchTab(tabId, el) {
+  if (tabId !== 'tabQR') stopMemberSessionScanner();
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById(tabId).classList.add('active');
@@ -702,35 +840,126 @@ function switchTab(tabId, el) {
   if (tabId === 'tabLogistics' && navigator.onLine) loadLogistics();
 }
 
-/* ============================================================
- * VÒNG 5B — ĐĂNG KÝ VỚI 3 TRẠNG THÁI (ĐI, KHÔNG ĐI, DỰ BỊ) & LỊCH SỬ
- * ============================================================ */
-function findMine(maBuoi) {
-  return v5Mine.find(function(item) {
-    return String(item.maBuoi || '') === String(maBuoi || '') && item.trangThai !== 'ĐÃ HỦY';
-  }) || null;
+/* ==================== TỰ QUÉT QR BUỔI ĐỂ ĐIỂM DANH ==================== */
+let memberQrScanner = null;
+let isMemberScanning = false;
+let isProcessingSessionScan = false;
+
+function switchQRSubMode(mode) {
+  const btnMy = document.getElementById('btnModeMyQR');
+  const btnScan = document.getElementById('btnModeScanSession');
+  const boxMy = document.getElementById('subMyQR');
+  const boxScan = document.getElementById('subScanSession');
+
+  if (mode === 'MY_QR') {
+    btnMy.style.background = '#fff'; btnMy.style.color = '#1967d2'; btnMy.style.boxShadow = '0 2px 6px rgba(0,0,0,0.08)';
+    btnScan.style.background = 'transparent'; btnScan.style.color = '#4b4f56'; btnScan.style.boxShadow = 'none';
+    boxMy.style.display = 'block'; boxScan.style.display = 'none';
+    stopMemberSessionScanner();
+  } else {
+    btnScan.style.background = '#fff'; btnScan.style.color = '#1967d2'; btnScan.style.boxShadow = '0 2px 6px rgba(0,0,0,0.08)';
+    btnMy.style.background = 'transparent'; btnMy.style.color = '#4b4f56'; btnMy.style.boxShadow = 'none';
+    boxMy.style.display = 'none'; boxScan.style.display = 'block';
+    startMemberSessionScanner();
+  }
 }
 
-function statusButtons(maBuoi, mine, disabled) {
+async function startMemberSessionScanner() {
+  if (isMemberScanning) return;
+  const resBox = document.getElementById('sessionScanResult');
+  resBox.innerHTML = '';
+  try {
+    if (memberQrScanner) { try { await memberQrScanner.clear(); } catch (e) {} }
+    memberQrScanner = new Html5Qrcode('memberSessionReader');
+    await memberQrScanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 220, height: 220 } },
+      onMemberSessionScanSuccess,
+      () => {}
+    );
+    isMemberScanning = true;
+    document.getElementById('btnStartMemberCam').disabled = true;
+    document.getElementById('btnStopMemberCam').disabled = false;
+  } catch (err) {
+    resBox.innerHTML = `<div style="background:#fee2e2; color:#991b1b; padding:10px; border-radius:10px; font-size:13px;">Không thể mở camera. Hãy cấp quyền Camera và thử lại.</div>`;
+  }
+}
+
+async function stopMemberSessionScanner() {
+  if (!memberQrScanner || !isMemberScanning) return;
+  try { await memberQrScanner.stop(); } catch (e) {}
+  isMemberScanning = false;
+  document.getElementById('btnStartMemberCam').disabled = false;
+  document.getElementById('btnStopMemberCam').disabled = true;
+}
+
+async function onMemberSessionScanSuccess(decodedText) {
+  if (isProcessingSessionScan) return;
+  const qrData = String(decodedText || '').trim();
+  if (!qrData) return;
+
+  isProcessingSessionScan = true;
+  const resBox = document.getElementById('sessionScanResult');
+  resBox.innerHTML = `<div style="background:#eff6ff; color:#1d4ed8; padding:12px; border-radius:10px; font-weight:700; font-size:13px;">⏳ Đang xác nhận điểm danh...</div>`;
+
+  try {
+    const res = await jsonp({ api: 'checkin_session_qr', ma: currentUser.ma, qrData: qrData });
+    if (res.success) {
+      await stopMemberSessionScanner();
+      resBox.innerHTML = `
+        <div style="background:#dcfce7; color:#166534; padding:14px; border-radius:12px; border:1px solid #86efac;">
+          <div style="font-size:24px; margin-bottom:4px;">✅</div>
+          <div style="font-weight:800; font-size:15px;">ĐIỂM DANH THÀNH CÔNG</div>
+          <div style="font-size:13px; margin-top:4px;">Buổi: <b>${escapeHtml(res.tenBuoi)}</b></div>
+          <div style="font-size:12px; margin-top:2px;">Thời gian: ${escapeHtml(res.thoiGian)}</div>
+        </div>
+      `;
+    } else if (res.type === 'DUPLICATE') {
+      await stopMemberSessionScanner();
+      resBox.innerHTML = `
+        <div style="background:#fef3c7; color:#92400e; padding:14px; border-radius:12px; border:1px solid #fde68a;">
+          <div style="font-size:24px; margin-bottom:4px;">🟡</div>
+          <div style="font-weight:800; font-size:15px;">BẠN ĐÃ ĐIỂM DANH RỒI</div>
+          <div style="font-size:13px; margin-top:4px;">${escapeHtml(res.message)}</div>
+        </div>
+      `;
+    } else {
+      resBox.innerHTML = `<div style="background:#fee2e2; color:#991b1b; padding:12px; border-radius:10px; font-size:13px;">❌ <b>Không thể điểm danh:</b> ${escapeHtml(res.message || 'Mã QR không hợp lệ.')}</div>`;
+      setTimeout(() => { isProcessingSessionScan = false; }, 2500);
+      return;
+    }
+  } catch (err) {
+    resBox.innerHTML = `<div style="background:#fee2e2; color:#991b1b; padding:10px; border-radius:10px; font-size:13px;">⚠️ Lỗi kết nối: ${escapeHtml(err.message)}</div>`;
+  }
+  isProcessingSessionScan = false;
+}
+
+/* ==================== ĐĂNG KÝ CHƯƠNG TRÌNH (BỎ HỦY, HẠN CHÓT DỰ BỊ, MULTIPLE CHOICE ĐIỂM ĐÓN) ==================== */
+function findMine(maBuoi) {
+  return v5Mine.find(item => String(item.maBuoi || '') === String(maBuoi || '')) || null;
+}
+
+function statusButtons(prog, mine, disabled) {
   if (disabled) return '<button disabled style="width:100%; height:38px; border-radius:8px; border:0; background:#e5e7eb; color:#9ca3af; font-weight:700;">Đã đóng đăng ký</button>';
   const current = mine && mine.trangThai ? mine.trangThai : '';
   const pending = current === 'CHỜ DUYỆT';
+  const duBiClosed = !!prog.duBiExpired;
 
   let html = '<div style="margin:10px 0 6px; font-weight:600; font-size:12px; color:#4b5563;">Chọn trạng thái tham gia:</div><div style="display:flex; gap:6px;">';
   
   ['ĐI', 'KHÔNG ĐI', 'DỰ BỊ'].forEach(status => {
     const isCur = current === status;
-    const bg = isCur ? (status === 'ĐI' ? '#dcfce7' : (status === 'KHÔNG ĐI' ? '#fee2e2' : '#fef3c7')) : '#fff';
+    const isDuBiLocked = (status === 'DỰ BỊ' && duBiClosed && !isCur);
+    const bg = isCur ? (status === 'ĐI' ? '#dcfce7' : (status === 'KHÔNG ĐI' ? '#fee2e2' : '#fef3c7')) : (isDuBiLocked ? '#f3f4f6' : '#fff');
     const border = isCur ? (status === 'ĐI' ? '#16a34a' : (status === 'KHÔNG ĐI' ? '#dc2626' : '#d97706')) : '#d1d5db';
-    const color = isCur ? (status === 'ĐI' ? '#166534' : (status === 'KHÔNG ĐI' ? '#991b1b' : '#92400e')) : '#374151';
+    const color = isCur ? (status === 'ĐI' ? '#166534' : (status === 'KHÔNG ĐI' ? '#991b1b' : '#92400e')) : (isDuBiLocked ? '#9ca3af' : '#374151');
+    const label = isDuBiLocked ? 'DỰ BỊ (Hết hạn)' : (status + (isCur ? ' ✓' : ''));
 
-    html += `<button type="button" ${pending ? 'disabled' : ''} style="flex:1; min-height:38px; border:2px solid ${border}; background:${bg}; color:${color}; font-weight:700; border-radius:8px; cursor:pointer;" onclick="submitStatus('${encodeURIComponent(maBuoi)}', '${encodeURIComponent(status)}')">${status}${isCur ? ' ✓' : ''}</button>`;
+    html += `<button type="button" ${(pending || isDuBiLocked) ? 'disabled' : ''} style="flex:1; min-height:40px; border:2px solid ${border}; background:${bg}; color:${color}; font-weight:700; font-size:12.5px; border-radius:10px; cursor:pointer;" onclick="openRegChoiceModal('${encodeURIComponent(prog.maBuoi)}', '${encodeURIComponent(status)}')">${label}</button>`;
   });
   html += '</div>';
 
-  if (mine && current !== 'CHỜ DUYỆT') {
-    html += `<button type="button" style="margin-top:8px; width:100%; min-height:34px; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; font-weight:700; cursor:pointer; font-size:12px;" onclick="cancelRegistrationV5('${encodeURIComponent(maBuoi)}')">Hủy đăng ký</button>`;
-  }
+  // Đã bỏ hoàn toàn nút Hủy đăng ký theo yêu cầu
   return html;
 }
 
@@ -752,9 +981,11 @@ async function loadPrograms() {
         ? `<span style="font-weight:700; color:#1967d2;">${escapeHtml(current)}</span>` 
         : '<span style="color:#6b7280;">Chưa đăng ký</span>';
 
-      // Hiển thị thông tin xe nếu buổi có áp dụng xe
       const hasXe = p.phuongTien === 'ÁP DỤNG' || p.phuongTien === 'XE CHUNG';
       const xeInfo = hasXe ? `<div style="font-size:12px; color:#059669; margin-top:4px; font-weight:600;">🚌 Có xe đưa đón (Điểm đón: ${escapeHtml(p.diemDon || 'Nhà thờ')})</div>` : '';
+      const duBiDeadlineInfo = p.hanChotDuBi
+        ? `<div style="font-size:12px; color:${p.duBiExpired ? '#dc2626' : '#d97706'}; margin-top:3px; font-weight:600;">⏳ Hạn chót đăng ký Dự bị: ${escapeHtml(p.hanChotDuBi.replace('T', ' '))} ${p.duBiExpired ? '(Đã hết hạn)' : ''}</div>`
+        : '';
 
       return `
         <div class="program-card">
@@ -762,11 +993,12 @@ async function loadPrograms() {
           <div class="program-title">${escapeHtml(p.tenBuoi)}</div>
           <div class="program-meta">
             📅 ${escapeHtml(p.ngay)} lúc ${escapeHtml(p.gio || '—')}<br>
-            📍 ${escapeHtml(p.diaDiem || 'Tại nhà thờ')}<br>
+            📍 ${escapeHtml(p.diaDiem || 'Tại nhà thờ')}
             ${xeInfo}
-            Trạng thái của bạn: ${statusHtml}
+            ${duBiDeadlineInfo}
+            <div style="margin-top:4px;">Trạng thái của bạn: ${statusHtml}</div>
           </div>
-          ${statusButtons(p.maBuoi, mine, !isOpen)}
+          ${statusButtons(p, mine, !isOpen)}
         </div>
       `;
     }).join('');
@@ -775,105 +1007,112 @@ async function loadPrograms() {
   }
 }
 
-async function loadMyRegistrations() {
-  const box = document.getElementById('myRegistrations');
-  try {
-    const res = await jsonp({ api: 'registration_v5_mine', token: currentUser.ma });
-    if (!res.success || !res.registrations.length) {
-      v5Mine = [];
-      box.innerHTML = '<div style="text-align:center; padding:30px; color:#65676b;">Bạn chưa đăng ký chương trình nào.</div>';
-      return;
-    }
-    v5Mine = res.registrations;
-    box.innerHTML = v5Mine.map(r => {
-      const status = r.trangThai || '';
-      const text = status === 'CHỜ DUYỆT' ? '<span style="color:#d97706; font-weight:bold;">⏳ Chờ Admin duyệt</span>' :
-        status === 'ĐI' ? '<span style="color:#166534; font-weight:bold;">✓ ĐI</span>' :
-        status === 'KHÔNG ĐI' ? '<span style="color:#dc2626; font-weight:bold;">✕ KHÔNG ĐI</span>' :
-        status === 'DỰ BỊ' ? '<span style="color:#d97706; font-weight:bold;">◐ DỰ BỊ</span>' : '<span style="color:#6b7280;">Đã hủy</span>';
+/* ==================== MODAL MULTIPLE CHOICE ĐIỂM ĐÓN & CẢNH BÁO ==================== */
+let pendingRegState = null;
 
-      const lichSuHtml = (r.lichSu && r.lichSu.length) ? r.lichSu.slice().reverse().map(h => `
-        <div style="padding:5px 0; border-top:1px dashed #e5e7eb; font-size:12px;">
-          <b>${escapeHtml(h.loai || 'Cập nhật')}</b>: <span style="font-weight:bold;">${escapeHtml(h.trangThaiMoi || '')}</span>
-          <div style="font-size:11px; color:#6b7280;">${escapeHtml(h.thoiGian || '')}${h.lyDo ? ' · Lý do: <i>' + escapeHtml(h.lyDo) + '</i>' : ''}</div>
-        </div>
-      `).join('') : '<div style="font-size:11px; color:#6b7280; padding:4px 0;">Chưa có lịch sử.</div>';
-
-      return `
-        <div class="program-card" style="border-left-color: ${status === 'ĐÃ HỦY' ? '#dc2626' : '#166534'}">
-          <div class="program-title">${escapeHtml(r.tenBuoi)}</div>
-          <div class="program-meta">
-            📅 ${escapeHtml(r.ngay)} ${r.gio ? ' · ' + escapeHtml(r.gio) : ''}<br>
-            Trạng thái: ${text}
-          </div>
-          <details style="margin-top:8px; border-top:1px dashed #e5e7eb; padding-top:6px;">
-            <summary style="cursor:pointer; font-weight:700; font-size:12px; color:#1967d2;">📜 Xem lịch sử thay đổi</summary>
-            ${lichSuHtml}
-          </details>
-        </div>
-      `;
-    }).join('');
-  } catch(e) {
-    box.innerHTML = '<div style="text-align:center; padding:30px; color:#dc2626;">Lỗi tải lịch sử đăng ký.</div>';
-  }
-}
-
-async function submitStatus(encodedMaBuoi, encodedStatus) {
+function openRegChoiceModal(encodedMaBuoi, encodedStatus) {
   const maBuoi = decodeURIComponent(encodedMaBuoi);
   const status = decodeURIComponent(encodedStatus);
   const prog = programs.find(p => p.maBuoi === maBuoi) || {};
   const mine = findMine(maBuoi);
+
   const isChange = !!mine && mine.trangThai && mine.trangThai !== 'ĐÃ HỦY' && mine.trangThai !== status;
+  const isGoingToNotGoing = !!mine && mine.trangThai === 'ĐI' && status === 'KHÔNG ĐI';
   const isNotGoing = (status === 'KHÔNG ĐI');
   const isDuBi = (status === 'DỰ BỊ');
-  
-  let reason = '';
-  let phuongTien = 'TỰ TÚC';
-  let diemDon = '';
+  const coXeDuaDon = (prog.phuongTien === 'ÁP DỤNG' || prog.phuongTien === 'XE CHUNG') && (status === 'ĐI' || status === 'DỰ BỊ');
+  const needReason = isNotGoing || isDuBi || isChange;
 
-  // 1. ÁP DỤNG CHO CẢ "ĐI" VÀ "DỰ BỊ" NẾU CHƯƠNG TRÌNH CÓ XE ĐƯA ĐÓN
-  const coXeDuaDon = (prog.phuongTien === 'ÁP DỤNG' || prog.phuongTien === 'XE CHUNG');
-  if ((status === 'ĐI' || status === 'DỰ BỊ') && coXeDuaDon) {
+  pendingRegState = { maBuoi, status, prog, isChange, isGoingToNotGoing, coXeDuaDon, needReason };
+
+  document.getElementById('rcTitle').textContent = `Đăng ký: ${status}`;
+  document.getElementById('rcSub').textContent = `${prog.tenBuoi || maBuoi} (${prog.ngay || ''})`;
+
+  // 1. Cảnh báo đặc biệt khi đổi từ ĐI -> KHÔNG ĐI
+  document.getElementById('rcWarningBanner').style.display = isGoingToNotGoing ? 'block' : 'none';
+
+  // 2. Multiple choice phương tiện & điểm đón
+  const transSec = document.getElementById('rcTransportSection');
+  if (coXeDuaDon) {
+    transSec.style.display = 'block';
+    document.querySelector('input[name="rcTransportType"][value="XE CHUNG"]').checked = true;
     const rawDiem = prog.diemDon || 'Nhà thờ';
     const listDiem = rawDiem.split(',').map(s => s.trim()).filter(Boolean);
-    const textList = listDiem.map((d, idx) => `${idx + 1}. ${d}`).join('\n');
+    document.getElementById('rcPickupOptions').innerHTML = listDiem.map((d, idx) => `
+      <label class="choice-option">
+        <input type="checkbox" class="rc-pickup-chk" value="${escapeHtml(d)}" ${idx === 0 ? 'checked' : ''}>
+        <span>📍 ${escapeHtml(d)}</span>
+      </label>
+    `).join('');
+    togglePickupChoiceList();
+  } else {
+    transSec.style.display = 'none';
+  }
 
-    const chooseXe = confirm(`Chương trình "${prog.tenBuoi}" có xe đưa đón (áp dụng cho cả ĐI & DỰ BỊ):\n\n- Bấm OK: Đi XE CHUNG của ca đoàn\n- Bấm Cancel: TỰ TÚC xe riêng`);
-    
-    if (chooseXe) {
-      phuongTien = 'XE CHUNG';
-      const promptText = `Chọn điểm đón xe tập trung:\n\n${textList}\n\nNhập số thứ tự điểm bạn muốn đón (1, 2, ...):`;
-      const pick = prompt(promptText, '1');
-      if (pick === null) return; // Bấm Cancel thì dừng thao tác
-      
-      const idx = parseInt(pick, 10) - 1;
-      diemDon = listDiem[idx] || listDiem[0] || 'Tập trung tại Nhà thờ';
+  // 3. Lý do
+  const reasonSec = document.getElementById('rcReasonSection');
+  const reasonInput = document.getElementById('rcReasonInput');
+  reasonInput.value = '';
+  if (needReason) {
+    reasonSec.style.display = 'block';
+    document.getElementById('rcReasonLabel').textContent = isGoingToNotGoing
+      ? 'Lý do xin nghỉ đột xuất gửi Admin (Bắt buộc):'
+      : 'Lý do cụ thể gửi Ban Điều Hành (Bắt buộc):';
+  } else {
+    reasonSec.style.display = 'none';
+  }
+
+  // Nếu không cần chọn xe và không cần lý do (ví dụ đăng ký ĐI lần đầu buổi tự túc) -> Gửi thẳng luôn cho nhanh
+  if (!coXeDuaDon && !needReason) {
+    confirmRegChoiceSubmit();
+    return;
+  }
+
+  document.getElementById('regChoiceModal').style.display = 'flex';
+}
+
+function togglePickupChoiceList() {
+  const val = document.querySelector('input[name="rcTransportType"]:checked')?.value || 'XE CHUNG';
+  document.getElementById('rcPickupListWrap').style.display = (val === 'XE CHUNG') ? 'block' : 'none';
+}
+
+function closeRegChoiceModal() {
+  document.getElementById('regChoiceModal').style.display = 'none';
+  pendingRegState = null;
+}
+
+async function confirmRegChoiceSubmit() {
+  if (!pendingRegState) return;
+  const { maBuoi, status, coXeDuaDon, needReason } = pendingRegState;
+
+  let phuongTien = 'TỰ TÚC';
+  let diemDon = '';
+  if (coXeDuaDon) {
+    const selectedType = document.querySelector('input[name="rcTransportType"]:checked')?.value || 'XE CHUNG';
+    phuongTien = selectedType;
+    if (selectedType === 'XE CHUNG') {
+      const checkedPoints = Array.from(document.querySelectorAll('.rc-pickup-chk:checked')).map(el => el.value);
+      if (!checkedPoints.length) {
+        alert('Vui lòng chọn ít nhất 1 điểm đón xe!');
+        return;
+      }
+      diemDon = checkedPoints.join(', ');
     } else {
-      phuongTien = 'XE RIÊNG';
       diemDon = 'Tự túc phương tiện';
     }
   }
 
-  // 2. BẮT BUỘC NHẬP LÝ DO NẾU LÀ "KHÔNG ĐI", "DỰ BỊ" HOẶC ĐỔI Ý (THAY ĐỔI TRẠNG THÁI)
-  if (isNotGoing || isDuBi || isChange) {
-    let promptMsg = '';
-    if (isNotGoing) {
-      promptMsg = 'Bạn chọn "KHÔNG ĐI". Vui lòng nhập lý do cụ thể gửi Ban Quản Trị (bắt buộc):';
-    } else if (isDuBi && !isChange) {
-      promptMsg = 'Bạn chọn "DỰ BỊ". Vui lòng nhập lý do cụ thể gửi Ban Quản Trị (bắt buộc):';
-    } else {
-      promptMsg = `Bạn đang gửi yêu cầu đổi sang "${status}". Yêu cầu này sẽ ở trạng thái [CHỜ DUYỆT]. Vui lòng nhập lý do (bắt buộc):`;
-    }
-    
-    const inputReason = prompt(promptMsg, '');
-    if (inputReason === null) return;
-    reason = inputReason.trim();
-
+  let reason = '';
+  if (needReason) {
+    reason = document.getElementById('rcReasonInput').value.trim();
     if (!reason) {
-      alert('Lý do không được để trống! Thao tác đã bị hủy.');
+      alert('Vui lòng nhập lý do cụ thể!');
       return;
     }
   }
+
+  const btn = document.getElementById('rcConfirmBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Đang gửi...'; }
 
   try {
     const res = await jsonp({
@@ -886,45 +1125,100 @@ async function submitStatus(encodedMaBuoi, encodedStatus) {
       diemDon: diemDon
     });
 
+    closeRegChoiceModal();
     if (!res.success) {
       alert(res.message || 'Lỗi khi cập nhật trạng thái.');
       return;
     }
-
     alert(res.message);
     await refreshAll();
   } catch (e) {
     alert(e.message || 'Lỗi kết nối.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Xác nhận gửi'; }
   }
 }
 
-async function cancelRegistrationV5(encodedMaBuoi) {
-  const maBuoi = decodeURIComponent(encodedMaBuoi);
-  const reason = prompt('Vui lòng nhập lý do hủy đăng ký (bắt buộc):', '');
-  if (reason === null) return;
-  const cleanReason = reason.trim();
-  if (!cleanReason) {
-    alert('Bạn phải nhập lý do hủy đăng ký.');
-    return;
-  }
-
+/* ==================== LỊCH SỬ ĐĂNG KÝ & LỊCH SỬ THAM GIA ==================== */
+async function loadMyRegistrations() {
+  const box = document.getElementById('myRegistrations');
+  const partBox = document.getElementById('myParticipationHistory');
   try {
-    const res = await jsonp({
-      api: 'registration_v5_cancel',
-      token: currentUser.ma,
-      maBuoi: maBuoi,
-      lyDo: cleanReason
-    });
-    if (!res.success) { alert(res.message || 'Không thể hủy.'); return; }
-    alert('Đã hủy đăng ký.');
-    await refreshAll();
-  } catch (e) {
-    alert(e.message || 'Lỗi kết nối.');
+    const res = await jsonp({ api: 'registration_v5_mine', token: currentUser.ma });
+    if (!res.success) return;
+
+    v5Mine = res.registrations || [];
+    v5ThamGia = res.thamGia || [];
+
+    if (!v5Mine.length) {
+      box.innerHTML = '<div style="text-align:center; padding:20px; color:#65676b;">Bạn chưa đăng ký chương trình nào.</div>';
+    } else {
+      box.innerHTML = v5Mine.map(r => {
+        const status = r.trangThai || '';
+        const text = status === 'CHỜ DUYỆT' ? '<span style="color:#d97706; font-weight:bold;">⏳ Chờ Admin duyệt</span>' :
+          status === 'ĐI' ? '<span style="color:#166534; font-weight:bold;">✓ ĐI</span>' :
+          status === 'KHÔNG ĐI' ? '<span style="color:#dc2626; font-weight:bold;">✕ KHÔNG ĐI</span>' :
+          status === 'DỰ BỊ' ? '<span style="color:#d97706; font-weight:bold;">◐ DỰ BỊ</span>' : `<span style="color:#6b7280;">${escapeHtml(status)}</span>`;
+
+        const lichSuHtml = (r.lichSu && r.lichSu.length) ? r.lichSu.slice().reverse().map(h => `
+          <div style="padding:5px 0; border-top:1px dashed #e5e7eb; font-size:12px;">
+            <b>${escapeHtml(h.loai || 'Cập nhật')}</b>: <span style="font-weight:bold;">${escapeHtml(h.trangThaiMoi || '')}</span>
+            <div style="font-size:11px; color:#6b7280;">${escapeHtml(h.thoiGian || '')}${h.lyDo ? ' · Lý do: <i>' + escapeHtml(h.lyDo) + '</i>' : ''}</div>
+          </div>
+        `).join('') : '<div style="font-size:11px; color:#6b7280; padding:4px 0;">Chưa có lịch sử.</div>';
+
+        return `
+          <div class="program-card" style="border-left-color: ${status === 'KHÔNG ĐI' ? '#dc2626' : '#166534'}">
+            <div class="program-title">${escapeHtml(r.tenBuoi)}</div>
+            <div class="program-meta">
+              📅 ${escapeHtml(r.ngay)} ${r.gio ? ' · ' + escapeHtml(r.gio) : ''}<br>
+              Trạng thái: ${text}
+              ${r.diemDon ? `<br>🚌 Điểm đón: <b>${escapeHtml(r.diemDon)}</b>` : ''}
+            </div>
+            <details style="margin-top:8px; border-top:1px dashed #e5e7eb; padding-top:6px;">
+              <summary style="cursor:pointer; font-weight:700; font-size:12px; color:#1967d2;">📜 Xem lịch sử thay đổi</summary>
+              ${lichSuHtml}
+            </details>
+          </div>
+        `;
+      }).join('');
+    }
+
+    if (!v5ThamGia.length) {
+      partBox.innerHTML = '<div style="text-align:center; padding:20px; color:#65676b;">Chưa có dữ liệu điểm danh tham gia nào.</div>';
+    } else {
+      partBox.innerHTML = v5ThamGia.map(a => `
+        <div class="program-card" style="border-left-color:#059669; padding:13px 15px;">
+          <div style="font-weight:700; font-size:15px;">${escapeHtml(a.tenBuoi)}</div>
+          <div style="font-size:12.5px; color:#4b5563; margin-top:4px;">
+            📅 Ngày: <b>${escapeHtml(a.ngay)}</b> • Quét lúc: ${escapeHtml(a.thoiGianQuet)}
+          </div>
+        </div>
+      `).join('');
+    }
+  } catch(e) {
+    box.innerHTML = '<div style="text-align:center; padding:20px; color:#dc2626;">Lỗi tải lịch sử.</div>';
   }
 }
 
-/* ==================== BAN TRUYỀN THÔNG & SINH HOẠT ==================== */
+/* ==================== SINH NHẬT & BỔN MẠNG (CHỈ NGÀY/THÁNG + XUẤT DANH SÁCH) ==================== */
 let rawCelebrations = [];
+let currentFilteredCelebrations = [];
+
+function formatDayMonthOnly(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+    const p = s.substring(0, 10).split('-');
+    return `${p[2]}/${p[1]}`;
+  }
+  const parts = s.split(/[\/\-]/);
+  if (parts.length >= 2) {
+    return `${parts[0].padStart(2, '0')}/${parts[1].padStart(2, '0')}`;
+  }
+  return s;
+}
+
 async function loadCelebrations() {
   const wrap = document.getElementById('celebListWrap');
   wrap.innerHTML = '<div style="text-align:center; padding:20px; color:#6b7280;">Đang nạp dữ liệu...</div>';
@@ -947,32 +1241,28 @@ function renderCelebrations() {
 
   const filtered = [];
   rawCelebrations.forEach(m => {
-    let birthMonth = null;
-    if (m.ngay_sinh) {
-      const parts = m.ngay_sinh.includes('-') ? m.ngay_sinh.split('-') : m.ngay_sinh.split('/');
-      birthMonth = parts.length >= 2 ? parseInt(m.ngay_sinh.includes('-') ? parts[1] : parts[1], 10) : null;
-    }
+    const dmBirth = formatDayMonthOnly(m.ngay_sinh);
+    const dmFeast = formatDayMonthOnly(m.ngay_bon_mang);
 
-    let feastMonth = null;
-    if (m.ngay_bon_mang) {
-      const parts = m.ngay_bon_mang.includes('-') ? m.ngay_bon_mang.split('-') : m.ngay_bon_mang.split('/');
-      feastMonth = parts.length >= 2 ? parseInt(parts[1] || parts[0], 10) : null;
-    }
+    const birthMonth = dmBirth ? parseInt(dmBirth.split('/')[1], 10) : null;
+    const feastMonth = dmFeast ? parseInt(dmFeast.split('/')[1], 10) : null;
 
-    const matchBirth = (birthMonth === targetMonth);
-    const matchFeast = (feastMonth === targetMonth);
+    const matchBirth = mode === 'ALL_MONTHS' ? !!dmBirth : (birthMonth === targetMonth);
+    const matchFeast = mode === 'ALL_MONTHS' ? !!dmFeast : (feastMonth === targetMonth);
 
     if (type === 'ALL' && (matchBirth || matchFeast)) {
-      filtered.push({ ...m, matchBirth, matchFeast });
+      filtered.push({ ...m, dmBirth, dmFeast, matchBirth, matchFeast });
     } else if (type === 'SINH_NHAT' && matchBirth) {
-      filtered.push({ ...m, matchBirth: true, matchFeast: false });
+      filtered.push({ ...m, dmBirth, dmFeast, matchBirth: true, matchFeast: false });
     } else if (type === 'BON_MANG' && matchFeast) {
-      filtered.push({ ...m, matchBirth: false, matchFeast: true });
+      filtered.push({ ...m, dmBirth, dmFeast, matchBirth: false, matchFeast: true });
     }
   });
 
+  currentFilteredCelebrations = filtered;
+
   if (!filtered.length) {
-    wrap.innerHTML = `<div style="text-align:center; padding:20px; color:#6b7280;">Không có ngày lễ/sinh nhật trong tháng ${targetMonth}.</div>`;
+    wrap.innerHTML = `<div style="text-align:center; padding:20px; color:#6b7280;">Không có dữ liệu phù hợp.</div>`;
     return;
   }
 
@@ -983,14 +1273,30 @@ function renderCelebrations() {
         <div style="font-size:12px; color:#6b7280;">Bè ${escapeHtml(item.be)}</div>
       </div>
       <div style="text-align:right; font-size:13px;">
-        ${item.matchFeast ? `<div style="color:#166534; font-weight:600;">🌿 Bổn mạng: ${escapeHtml(item.ngay_bon_mang)}</div>` : ''}
-        ${item.matchBirth ? `<div style="color:#b45309; font-weight:600;">🎂 Sinh nhật: ${escapeHtml(item.ngay_sinh)}</div>` : ''}
+        ${item.matchFeast ? `<div style="color:#166534; font-weight:600;">🌿 Bổn mạng: ${escapeHtml(item.dmFeast)}</div>` : ''}
+        ${item.matchBirth ? `<div style="color:#b45309; font-weight:600;">🎂 Sinh nhật: ${escapeHtml(item.dmBirth)}</div>` : ''}
       </div>
     </div>
   `).join('');
 }
 
-/* ==================== BAN HẬU CẦN ==================== */
+function exportCelebrationsCSV() {
+  if (!currentFilteredCelebrations.length) {
+    alert('Không có dữ liệu để xuất.');
+    return;
+  }
+  let csv = '\uFEFFSTT,Mã ca viên,Họ và tên,Bè,Ngày bổn mạng (Ngày/Tháng),Ngày sinh nhật (Ngày/Tháng)\n';
+  currentFilteredCelebrations.forEach((m, idx) => {
+    csv += `"${idx + 1}","${m.ma}","${m.ho_ten}","${m.be}","${m.matchFeast ? m.dmFeast : ''}","${m.matchBirth ? m.dmBirth : ''}"\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Danh_Sach_Sinh_Nhat_Bon_Mang.csv';
+  a.click();
+}
+
+/* ==================== DANH BẠ HẬU CẦN ==================== */
 let rawLogistics = [];
 async function loadLogistics() {
   const wrap = document.getElementById('logisticsListWrap');
@@ -1006,13 +1312,11 @@ async function loadLogistics() {
 function renderLogisticsList() {
   const q = (document.getElementById('logisticsSearch').value || '').trim().toLowerCase();
   const wrap = document.getElementById('logisticsListWrap');
-
   const filtered = rawLogistics.filter(m => !q || m.ho_ten.toLowerCase().includes(q) || (m.sdt && m.sdt.includes(q)));
   if (!filtered.length) {
     wrap.innerHTML = '<div style="text-align:center; padding:20px; color:#6b7280;">Không tìm thấy ca viên.</div>';
     return;
   }
-
   wrap.innerHTML = filtered.map(m => `
     <div style="border-bottom:1px solid #f0f2f5; padding:10px 0; display:flex; justify-content:space-between; align-items:center;">
       <div>
@@ -1029,127 +1333,6 @@ function renderLogisticsList() {
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
 }
-
-/* ==================== TỰ QUÉT QR BUỔI ĐỂ ĐIỂM DANH ==================== */
-let memberQrScanner = null;
-let isMemberScanning = false;
-let isProcessingSessionScan = false;
-
-function switchQRSubMode(mode) {
-  const btnMy = document.getElementById('btnModeMyQR');
-  const btnScan = document.getElementById('btnModeScanSession');
-  const boxMy = document.getElementById('subMyQR');
-  const boxScan = document.getElementById('subScanSession');
-
-  if (mode === 'MY_QR') {
-    btnMy.style.background = '#fff';
-    btnMy.style.color = '#1967d2';
-    btnMy.style.boxShadow = '0 2px 6px rgba(0,0,0,0.08)';
-    btnScan.style.background = 'transparent';
-    btnScan.style.color = '#4b4f56';
-    btnScan.style.boxShadow = 'none';
-    boxMy.style.display = 'block';
-    boxScan.style.display = 'none';
-    stopMemberSessionScanner();
-  } else {
-    btnScan.style.background = '#fff';
-    btnScan.style.color = '#1967d2';
-    btnScan.style.boxShadow = '0 2px 6px rgba(0,0,0,0.08)';
-    btnMy.style.background = 'transparent';
-    btnMy.style.color = '#4b4f56';
-    btnMy.style.boxShadow = 'none';
-    boxMy.style.display = 'none';
-    boxScan.style.display = 'block';
-    startMemberSessionScanner();
-  }
-}
-
-async function startMemberSessionScanner() {
-  if (isMemberScanning) return;
-  const resBox = document.getElementById('sessionScanResult');
-  resBox.innerHTML = '';
-
-  try {
-    if (memberQrScanner) {
-      try { await memberQrScanner.clear(); } catch (e) {}
-    }
-    memberQrScanner = new Html5Qrcode('memberSessionReader');
-    await memberQrScanner.start(
-      { facingMode: 'environment' },
-      { fps: 10, qrbox: { width: 220, height: 220 } },
-      onMemberSessionScanSuccess,
-      () => {}
-    );
-    isMemberScanning = true;
-    document.getElementById('btnStartMemberCam').disabled = true;
-    document.getElementById('btnStopMemberCam').disabled = false;
-  } catch (err) {
-    resBox.innerHTML = `<div style="background:#fee2e2; color:#991b1b; padding:10px; border-radius:10px; font-size:13px;">Không thể mở camera. Hãy cấp quyền Camera cho trình duyệt và thử lại.</div>`;
-  }
-}
-
-async function stopMemberSessionScanner() {
-  if (!memberQrScanner || !isMemberScanning) return;
-  try {
-    await memberQrScanner.stop();
-  } catch (e) {}
-  isMemberScanning = false;
-  document.getElementById('btnStartMemberCam').disabled = false;
-  document.getElementById('btnStopMemberCam').disabled = true;
-}
-
-async function onMemberSessionScanSuccess(decodedText) {
-  if (isProcessingSessionScan) return;
-  const qrData = String(decodedText || '').trim();
-  if (!qrData) return;
-
-  isProcessingSessionScan = true;
-  const resBox = document.getElementById('sessionScanResult');
-  resBox.innerHTML = `<div style="background:#eff6ff; color:#1d4ed8; padding:12px; border-radius:10px; font-weight:700; font-size:13px;">⏳ Đang xác nhận điểm danh...</div>`;
-
-  try {
-    const res = await jsonp({
-      api: 'checkin_session_qr',
-      ma: currentUser.ma,
-      qrData: qrData
-    });
-
-    if (res.success) {
-      await stopMemberSessionScanner();
-      resBox.innerHTML = `
-        <div style="background:#dcfce7; color:#166534; padding:14px; border-radius:12px; border:1px solid #86efac;">
-          <div style="font-size:24px; margin-bottom:4px;">✅</div>
-          <div style="font-weight:800; font-size:15px;">ĐIỂM DANH THÀNH CÔNG</div>
-          <div style="font-size:13px; margin-top:4px;">Buổi: <b>${escapeHtml(res.tenBuoi)}</b></div>
-          <div style="font-size:12px; margin-top:2px;">Thời gian: ${escapeHtml(res.thoiGian)}</div>
-        </div>
-      `;
-    } else if (res.type === 'DUPLICATE') {
-      await stopMemberSessionScanner();
-      resBox.innerHTML = `
-        <div style="background:#fef3c7; color:#92400e; padding:14px; border-radius:12px; border:1px solid #fde68a;">
-          <div style="font-size:24px; margin-bottom:4px;">🟡</div>
-          <div style="font-weight:800; font-size:15px;">BẠN ĐÃ ĐIỂM DANH RỒI</div>
-          <div style="font-size:13px; margin-top:4px;">${escapeHtml(res.message)}</div>
-          ${res.thoiGianCu ? `<div style="font-size:12px; margin-top:2px;">Lúc: <b>${escapeHtml(res.thoiGianCu)}</b></div>` : ''}
-        </div>
-      `;
-    } else {
-      resBox.innerHTML = `
-        <div style="background:#fee2e2; color:#991b1b; padding:12px; border-radius:10px; font-size:13px;">
-          ❌ <b>Không thể điểm danh:</b> ${escapeHtml(res.message || 'Mã QR không hợp lệ.')}
-        </div>
-      `;
-      setTimeout(() => { isProcessingSessionScan = false; }, 2500);
-      return;
-    }
-  } catch (err) {
-    resBox.innerHTML = `<div style="background:#fee2e2; color:#991b1b; padding:10px; border-radius:10px; font-size:13px;">⚠️ Lỗi kết nối: ${escapeHtml(err.message)}</div>`;
-  }
-  isProcessingSessionScan = false;
-}
-
-
 </script>
 </body>
 </html>
