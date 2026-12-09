@@ -18,17 +18,15 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); font-family: system-ui, -apple-system, sans-serif; color: var(--text); }
-    .wrap { max-width: 1100px; margin: auto; padding: 16px 12px 60px; }
+    .wrap { max-width: 1150px; margin: auto; padding: 16px 12px 60px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
     h1, h2, h3, p { margin-top: 0; }
     .muted { color: #6b7280; font-size: 13px; }
     .hidden { display: none !important; }
 
-    /* Màn hình đăng nhập */
     .login-box { max-width: 400px; margin: 60px auto; background: #fff; border-radius: 20px; padding: 26px; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,0.08); }
     .login-icon { font-size: 48px; margin-bottom: 6px; }
 
-    /* Thanh Header & Menu Tab */
     .admin-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
     .nav-tabs {
       display: flex;
@@ -58,8 +56,6 @@
     }
     .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
 
-
-    /* Form & Input */
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .full { grid-column: 1/-1; }
     label { display: block; font-weight: 650; margin-bottom: 4px; font-size: 14px; }
@@ -71,7 +67,6 @@
     button.danger { background: #dc2626; color: #fff; }
     button.success { background: #166534; color: #fff; }
 
-    /* Thống kê */
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
     .stat { background: #fff; border-radius: 14px; padding: 14px; text-align: center; border: 1px solid var(--border); }
     .stat-number { font-size: 24px; font-weight: 800; }
@@ -80,11 +75,10 @@
     .be-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; font-size: 13px; }
     .be-card strong { display: block; font-size: 15px; color: var(--primary); }
 
-    /* Bảng điểm danh */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 650px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; font-size: 13px; }
     th { background: #f8fafc; text-align: left; padding: 10px; border-bottom: 2px solid var(--border); }
-    td { padding: 10px; border-bottom: 1px solid var(--border); }
+    td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     .badge { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
     .present { background: #dcfce7; color: #166534; }
     .absent { background: #f3f4f6; color: #4b5563; }
@@ -92,11 +86,15 @@
     .danger-badge { background: #fee2e2; color: #991b1b; }
     .action-btn { min-height: 32px; padding: 0 10px; border-radius: 6px; font-size: 12px; font-weight: bold; width: auto; }
 
-    /* Danh sách chương trình Tab 2 */
-    .program-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .avatar-mini {
+      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+      background: #eaf2ff; color: #1967d2; font-weight: 700; font-size: 12px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .program-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; flex-wrap: wrap; }
     .program-item h4 { margin: 0 0 4px; }
 
-    /* Tab QR */
     .qr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .qr-list-box { max-height: 400px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
     .qr-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #f3f4f6; cursor: pointer; }
@@ -123,7 +121,7 @@
     <div id="loginErr" style="color:#dc2626; font-size:13px; margin-top:8px;"></div>
   </div>
 
-  <!-- 2. GIAO DIỆN QUẢN TRỊ TOÀN NĂNG -->
+  <!-- 2. GIAO DIỆN QUẢN TRỊ -->
   <div id="adminApp" class="hidden">
     <div class="admin-header">
       <div>
@@ -136,9 +134,10 @@
       </div>
     </div>
 
-    <!-- MENU 3 TAB CHÍNH -->
+    <!-- MENU CÁC TAB CHÍNH -->
     <div class="nav-tabs">
       <div class="tab-btn active" onclick="switchAdminTab('tabAttendance', this)">📊 Điểm Danh & Chuyên Cần</div>
+      <div class="tab-btn" onclick="switchAdminTab('tabMembers', this)">👥 Quản Lý Ca Viên</div>
       <div class="tab-btn" onclick="switchAdminTab('tabPrograms', this)">📅 Quản Lý Chương Trình</div>
       <div class="tab-btn" onclick="switchAdminTab('tabQRCards', this)">📷 Xuất Mã QR Thẻ</div>
       <div class="tab-btn" onclick="switchAdminTab('tabBulletinAdmin', this)">📢 Bảng Tin</div>
@@ -149,17 +148,14 @@
       <div class="card">
         <label>📅 Chọn buổi làm việc</label>
         <select id="sessionSelect" onchange="changeAttendanceSession()"></select>
-
         <div style="display:flex; gap:8px; margin-top:8px;">
           <button type="button" class="primary action-btn" onclick="showSessionQRModal()">📱 Hiện QR Buổi Cho Ca Viên Quét</button>
         </div>
-
-
         <div id="tapHatNotice" style="margin-top:8px;"></div>
       </div>
 
       <div class="stats">
-        <div class="stat"><div class="stat-number" id="statTotal">-</div><div class="stat-label">Tổng ca viên</div></div>
+        <div class="stat"><div class="stat-number" id="statTotal">-</div><div class="stat-label">Đang hoạt động</div></div>
         <div class="stat"><div class="stat-number" style="color:#166534;" id="statPresent">-</div><div class="stat-label">Có mặt</div></div>
         <div class="stat"><div class="stat-number" style="color:#dc2626;" id="statAbsent">-</div><div class="stat-label">Chưa có mặt</div></div>
       </div>
@@ -178,7 +174,7 @@
           </select>
         </div>
 
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
           <button class="secondary action-btn" onclick="printAttendance()">🖨️ In danh sách</button>
           <button class="secondary action-btn" onclick="exportAttendanceCSV()">📥 Xuất Excel (CSV)</button>
           <button class="secondary action-btn" onclick="loadAttendanceData()">🔄 Tải lại dữ liệu</button>
@@ -190,7 +186,38 @@
       </div>
     </div>
 
-    <!-- ==================== TAB 2: QUẢN LÝ CHƯƠNG TRÌNH ==================== -->
+    <!-- ==================== TAB 2: QUẢN LÝ CA VIÊN (3 CHẾ ĐỘ NGHỈ + ĐẾM NGÀY THAM GIA + ẢNH) ==================== -->
+    <div id="tabMembers" class="tab-content hidden">
+      <div class="stats" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="stat"><div class="stat-number" id="memTotalAll">0</div><div class="stat-label">Tổng hồ sơ</div></div>
+        <div class="stat"><div class="stat-number" style="color:#166534;" id="memTotalActive">0</div><div class="stat-label">Đang hoạt động</div></div>
+        <div class="stat"><div class="stat-number" style="color:#d97706;" id="memTotalPaused">0</div><div class="stat-label">Tạm nghỉ</div></div>
+        <div class="stat"><div class="stat-number" style="color:#dc2626;" id="memTotalQuit">0</div><div class="stat-label">Nghỉ luôn</div></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+          <h3 style="margin:0;">Danh sách Ca Viên</h3>
+          <button class="primary action-btn" onclick="openMemberFormModal(null)">➕ Thêm Ca Viên Mới</button>
+        </div>
+
+        <div class="grid" style="margin-bottom:12px;">
+          <input type="text" id="memSearch" placeholder="🔎 Tìm tên, mã, SĐT..." oninput="renderMembersTable()">
+          <select id="memStatusFilter" onchange="renderMembersTable()">
+            <option value="ALL">Tất cả chế độ</option>
+            <option value="Đang hoạt động" selected>🟢 Đang hoạt động</option>
+            <option value="Tạm nghỉ">🟡 Tạm nghỉ</option>
+            <option value="Nghỉ luôn">🔴 Nghỉ luôn</option>
+          </select>
+        </div>
+
+        <div class="table-wrap" id="membersTableWrap">
+          <div class="muted" style="text-align:center; padding:20px;">Đang tải danh sách ca viên...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: QUẢN LÝ CHƯƠNG TRÌNH ==================== -->
     <div id="tabPrograms" class="tab-content hidden">
       <div class="card">
         <h3>Các chương trình hiện có</h3>
@@ -223,9 +250,12 @@
               <input type="time" id="progGio" required value="19:30">
             </div>
 
-            <!-- Các trường chi tiết sự kiện -->
             <div class="prog-event-field hidden"><label>Địa điểm</label><input type="text" id="progDiaDiem" placeholder="Nhà thờ..."></div>
-            <div class="prog-event-field hidden"><label>Hạn chót đăng ký</label><input type="datetime-local" id="progHanChot"></div>
+            <div class="prog-event-field hidden"><label>Hạn chót đăng ký chính thức</label><input type="datetime-local" id="progHanChot"></div>
+            <div class="prog-event-field hidden">
+              <label>⏳ Hạn chót đăng ký DỰ BỊ</label>
+              <input type="datetime-local" id="progHanChotDuBi">
+            </div>
             <div class="prog-event-field hidden"><label>Giới hạn người</label><input type="number" id="progGioiHan" placeholder="Ví dụ: 80"></div>
             <div class="prog-event-field hidden">
               <label>Phương tiện đưa đón</label>
@@ -235,8 +265,8 @@
               </select>
             </div>
             <div class="prog-event-field full hidden" id="progPickupWrap">
-              <label>Điểm đón xe chung</label>
-              <input type="text" id="progDiemDon" placeholder="Nhập các điểm đón cách nhau bởi dấu phẩy...">
+              <label>Điểm đón xe chung (cách nhau bởi dấu phẩy)</label>
+              <input type="text" id="progDiemDon" placeholder="Ví dụ: Nhà thờ, Ngã tư Hàng Xanh, Suối Tiên...">
             </div>
           </div>
 
@@ -249,7 +279,7 @@
       </div>
     </div>
 
-    <!-- ==================== TAB 3: XUẤT QR PHÔI THẺ ==================== -->
+    <!-- ==================== TAB 4: XUẤT QR PHÔI THẺ ==================== -->
     <div id="tabQRCards" class="tab-content hidden">
       <div class="card">
         <div class="qr-grid">
@@ -279,7 +309,8 @@
         </div>
       </div>
     </div>
-        <!-- ==================== TAB: QUẢN LÝ BẢNG TIN ==================== -->
+
+    <!-- ==================== TAB 5: QUẢN LÝ BẢNG TIN ==================== -->
     <div id="tabBulletinAdmin" class="tab-content hidden">
       <div class="card">
         <h3>📢 Đăng Thông Báo Mới</h3>
@@ -314,7 +345,87 @@
         <div id="adminBulListWrap"><div class="muted">Đang tải thông báo...</div></div>
       </div>
     </div>
+  </div>
+</div>
 
+<!-- MODAL THÊM / SỬA HỒ SƠ CA VIÊN -->
+<div id="memberModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;" onclick="closeMemberModal()">
+  <div style="background:#fff; border-radius:20px; padding:22px; max-width:560px; width:100%; max-height:90vh; overflow-y:auto;" onclick="event.stopPropagation()">
+    <h3 id="memModalTitle" style="margin:0 0 12px; color:#1967d2;">Hồ Sơ Ca Viên</h3>
+    <form onsubmit="saveMemberForm(event)">
+      <div class="grid">
+        <div>
+          <label>Mã ca viên *</label>
+          <input type="text" id="mMa" required placeholder="SC001">
+        </div>
+        <div>
+          <label>Chế độ hoạt động *</label>
+          <select id="mTrangThai">
+            <option value="Đang hoạt động">🟢 Đang hoạt động</option>
+            <option value="Tạm nghỉ">🟡 Tạm nghỉ</option>
+            <option value="Nghỉ luôn">🔴 Nghỉ luôn</option>
+          </select>
+        </div>
+        <div class="full">
+          <label>Họ và tên *</label>
+          <input type="text" id="mHoTen" required>
+        </div>
+        <div>
+          <label>Số điện thoại</label>
+          <input type="text" id="mSdt" placeholder="090...">
+        </div>
+        <div>
+          <label>Bè</label>
+          <select id="mBe">
+            <option value="Soprano">Soprano</option>
+            <option value="Alto">Alto</option>
+            <option value="Tenor">Tenor</option>
+            <option value="Bass">Bass</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </div>
+        <div>
+          <label>Giới tính</label>
+          <select id="mGioiTinh">
+            <option value="Nữ">Nữ</option>
+            <option value="Nam">Nam</option>
+          </select>
+        </div>
+        <div>
+          <label>Ngày tham gia (Để đếm ngày)</label>
+          <input type="date" id="mNgayThamGia">
+        </div>
+        <div>
+          <label>Ngày sinh nhật</label>
+          <input type="text" id="mNgaySinh" placeholder="DD/MM/YYYY">
+        </div>
+        <div>
+          <label>Ngày bổn mạng</label>
+          <input type="text" id="mNgayBonMang" placeholder="DD/MM">
+        </div>
+        <div>
+          <label>Giáo xứ</label>
+          <input type="text" id="mGiaoXu">
+        </div>
+        <div>
+          <label>Vai trò</label>
+          <input type="text" id="mVaiTro" value="Ca Viên">
+        </div>
+        <div class="full">
+          <label>Link ảnh đại diện (URL ảnh)</label>
+          <input type="url" id="mAnhDaiDien" placeholder="https://...">
+        </div>
+        <div class="full" style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+          <input type="checkbox" id="mResetPass" style="width:18px; min-height:18px;">
+          <label for="mResetPass" style="margin:0; font-weight:normal; font-size:13px;">Đặt lại mật khẩu về mặc định (4 số cuối SĐT) & bắt buộc đổi lại</label>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button type="button" class="secondary" onclick="closeMemberModal()">Đóng</button>
+        <button type="submit" class="primary" id="mSaveBtn">Lưu hồ sơ</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -324,10 +435,10 @@ let adminPassword = sessionStorage.getItem('adminRegistrationPassword') || '';
 let currentSession = '';
 let sessions = [];
 let attendanceMembers = [];
+let allMembersMaster = [];
 let allPrograms = [];
 let currentEditingMaBuoi = '';
 
-/* JSONP */
 function jsonp(params) {
   return new Promise((resolve, reject) => {
     const cb = 'cb_' + Date.now() + '_' + Math.random().toString(36).slice(2);
@@ -342,7 +453,6 @@ function jsonp(params) {
   });
 }
 
-/* KHỞI ĐỘNG & ĐĂNG NHẬP */
 window.addEventListener('load', () => {
   if (adminPassword) {
     document.getElementById('adminPassword').value = adminPassword;
@@ -369,9 +479,10 @@ async function loginAdmin() {
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('adminApp').classList.remove('hidden');
     
-    // Tải dữ liệu ban đầu
     await loadSessions();
+    await loadAllMembersMaster();
     await loadProgramsList();
+    await loadAdminBulletins();
   } catch(e) {
     errBox.textContent = e.message;
   } finally {
@@ -384,7 +495,6 @@ function logoutAdmin() {
   location.reload();
 }
 
-/* CHUYỂN TAB */
 function switchAdminTab(tabId, btn) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
@@ -392,9 +502,11 @@ function switchAdminTab(tabId, btn) {
   btn.classList.add('active');
 
   if (tabId === 'tabQRCards') renderQRList();
+  if (tabId === 'tabMembers') loadAllMembersMaster();
+  if (tabId === 'tabBulletinAdmin') loadAdminBulletins();
 }
 
-/* ==================== TAB 1: ĐIỂM DANH LOGIC ==================== */
+/* ==================== TAB 1: ĐIỂM DANH & CHUYÊN CẦN ==================== */
 async function loadSessions() {
   try {
     const r = await jsonp({ api: 'admin_get_sessions', password: adminPassword });
@@ -413,6 +525,30 @@ function changeAttendanceSession() {
   loadAttendanceData();
 }
 
+function showSessionQRModal() {
+  if (!currentSession) return alert('Chưa chọn buổi.');
+  const sess = sessions.find(s => s.maBuoi === currentSession);
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px;';
+  modal.onclick = () => modal.remove();
+  modal.innerHTML = `
+    <div style="background:#fff; padding:24px; border-radius:20px; text-align:center; max-width:340px; width:100%;" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 6px; color:#1967d2;">MÃ QR ĐIỂM DANH BUỔI</h3>
+      <div style="font-size:13px; color:#4b5563; margin-bottom:14px;">${escapeHtml(sess ? sess.tenBuoi + ' (' + sess.ngay + ')' : currentSession)}</div>
+      <div id="sessionQrPopupHolder" style="display:flex; justify-content:center; padding:12px; border:3px solid #1967d2; border-radius:14px; margin-bottom:12px;"></div>
+      <div style="font-family:monospace; font-weight:bold; color:#111827; margin-bottom:14px;">SESSION:${escapeHtml(currentSession)}</div>
+      <button class="secondary" onclick="this.closest('div').parentElement.remove()">Đóng</button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  new QRCode(document.getElementById('sessionQrPopupHolder'), {
+    text: 'SESSION:' + currentSession,
+    width: 230,
+    height: 230,
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
+
 async function loadAttendanceData() {
   if (!currentSession) return;
   const wrap = document.getElementById('attendanceTableWrap');
@@ -428,7 +564,6 @@ async function loadAttendanceData() {
     document.getElementById('statPresent').textContent = r.thongKe.daCoMat;
     document.getElementById('statAbsent').textContent = r.thongKe.chuaCoMat;
 
-    // Render thông tin Bè
     const beWrap = document.getElementById('beStatsWrap');
     beWrap.innerHTML = Object.keys(r.beStats || {}).map(b => `
       <div class="be-card">
@@ -463,8 +598,7 @@ function renderAttendanceTable() {
       <thead>
         <tr>
           <th>STT</th>
-          <th>Mã</th>
-          <th>Họ và tên</th>
+          <th>Ca viên</th>
           <th>Bè</th>
           <th>Trạng thái</th>
           <th>Chuyên cần tháng</th>
@@ -486,11 +620,22 @@ function renderAttendanceTable() {
               : `<button class="primary action-btn" onclick="setPermit('${m.ma}')">✓ Cho phép</button>`;
           }
 
+          const avatarHtml = m.anhDaiDien
+            ? `<img src="${escapeHtml(m.anhDaiDien)}" class="avatar-mini">`
+            : `<span class="avatar-mini">${escapeHtml(m.hoTen.substring(0, 2).toUpperCase())}</span>`;
+
           return `
             <tr style="${m.canhBaoChuyenCan ? 'background:#fff5f5;' : ''}">
               <td>${i + 1}</td>
-              <td style="font-family:monospace; font-weight:bold;">${m.ma}</td>
-              <td style="font-weight:600;">${escapeHtml(m.hoTen)}</td>
+              <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  ${avatarHtml}
+                  <div>
+                    <div style="font-weight:600;">${escapeHtml(m.hoTen)}</div>
+                    <div class="muted" style="font-family:monospace; font-size:11px;">${m.ma}</div>
+                  </div>
+                </div>
+              </td>
               <td>${escapeHtml(m.be)}</td>
               <td>${badge}</td>
               <td>P: ${m.vangPhepThang} · KP: ${m.vangKhongPhepThang}${warnTxt}</td>
@@ -509,19 +654,13 @@ async function setPermit(ma) {
   try {
     const r = await jsonp({ api: 'admin_set_absence', password: adminPassword, maBuoi: currentSession, ma: ma, loaiVang: 'PHÉP' });
     if (!r.success) return alert(r.message || 'Lỗi cập nhật.');
-    
     const m = attendanceMembers.find(x => x.ma === ma);
     if (m) {
-      // Nếu trước đó chưa có phép thì chuyển 1 buổi từ Không phép -> Có phép
       if (!(m.vang && m.loaiVang === 'PHÉP')) {
         m.vangPhepThang = (Number(m.vangPhepThang) || 0) + 1;
-        if ((Number(m.vangKhongPhepThang) || 0) > 0) {
-          m.vangKhongPhepThang = Number(m.vangKhongPhepThang) - 1;
-        }
+        if ((Number(m.vangKhongPhepThang) || 0) > 0) m.vangKhongPhepThang = Number(m.vangKhongPhepThang) - 1;
       }
-      m.vang = true;
-      m.loaiVang = 'PHÉP';
-      // Tính lại cờ cảnh báo chuyên cần (KP >= 1 hoặc P >= 2)
+      m.vang = true; m.loaiVang = 'PHÉP';
       m.canhBaoChuyenCan = (m.vangKhongPhepThang >= 1 || m.vangPhepThang >= 2);
     }
     renderAttendanceTable();
@@ -533,36 +672,185 @@ async function clearAbsence(ma) {
   try {
     const r = await jsonp({ api: 'admin_clear_absence', password: adminPassword, maBuoi: currentSession, ma: ma });
     if (!r.success) return alert(r.message || 'Lỗi cập nhật.');
-    
     const m = attendanceMembers.find(x => x.ma === ma);
     if (m) {
-      // Đảo ngược lại: trừ 1 Có phép và cộng 1 Không phép
       if (m.vang && m.loaiVang === 'PHÉP') {
-        if ((Number(m.vangPhepThang) || 0) > 0) {
-          m.vangPhepThang = Number(m.vangPhepThang) - 1;
-        }
+        if ((Number(m.vangPhepThang) || 0) > 0) m.vangPhepThang = Number(m.vangPhepThang) - 1;
         m.vangKhongPhepThang = (Number(m.vangKhongPhepThang) || 0) + 1;
       }
-      m.vang = true;
-      m.loaiVang = 'KHÔNG PHÉP';
+      m.vang = true; m.loaiVang = 'KHÔNG PHÉP';
       m.canhBaoChuyenCan = (m.vangKhongPhepThang >= 1 || m.vangPhepThang >= 2);
     }
     renderAttendanceTable();
   } catch(e) { alert(e.message); }
 }
 
-
 function printAttendance() { window.print(); }
 function exportAttendanceCSV() {
   let csv = '\uFEFFSTT,Mã,Họ tên,Bè,Trạng thái,Thời gian\n';
   attendanceMembers.forEach((m, i) => {
-    const st = m.daDiemDanh ? 'Có mặt' : (m.vang ? 'Vắng ' + m.loaiVang : 'Chưa có mặt');
+    const st = m.daDiemDanh ? 'Có mặt' : (m.vang && m.loaiVang === 'PHÉP' ? 'Vắng phép' : 'Vắng không phép');
     csv += `"${i + 1}","${m.ma}","${m.hoTen}","${m.be}","${st}","${m.thoiGian}"\n`;
   });
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `diem-danh-${currentSession}.csv`; a.click();
 }
 
-/* ==================== TAB 2: QUẢN LÝ CHƯƠNG TRÌNH ==================== */
+/* ==================== TAB 2: QUẢN LÝ CA VIÊN (3 CHẾ ĐỘ & ĐẾM NGÀY) ==================== */
+async function loadAllMembersMaster() {
+  try {
+    const r = await jsonp({ api: 'admin_members_list', password: adminPassword });
+    if (!r.success) return;
+    allMembersMaster = r.members || [];
+
+    const activeCnt = allMembersMaster.filter(m => m.trangThai === 'Đang hoạt động').length;
+    const pausedCnt = allMembersMaster.filter(m => m.trangThai === 'Tạm nghỉ').length;
+    const quitCnt = allMembersMaster.filter(m => m.trangThai === 'Nghỉ luôn').length;
+
+    document.getElementById('memTotalAll').textContent = allMembersMaster.length;
+    document.getElementById('memTotalActive').textContent = activeCnt;
+    document.getElementById('memTotalPaused').textContent = pausedCnt;
+    document.getElementById('memTotalQuit').textContent = quitCnt;
+
+    renderMembersTable();
+  } catch(e) { console.error(e); }
+}
+
+function renderMembersTable() {
+  const q = (document.getElementById('memSearch').value || '').trim().toLowerCase();
+  const stFilter = document.getElementById('memStatusFilter').value;
+
+  const list = allMembersMaster.filter(m => {
+    const matchQ = !q || m.hoTen.toLowerCase().includes(q) || m.ma.toLowerCase().includes(q) || (m.sdt && m.sdt.includes(q));
+    const matchSt = (stFilter === 'ALL') || (m.trangThai === stFilter);
+    return matchQ && matchSt;
+  });
+
+  const wrap = document.getElementById('membersTableWrap');
+  if (!list.length) { wrap.innerHTML = '<div class="muted" style="text-align:center; padding:20px;">Không có hồ sơ phù hợp.</div>'; return; }
+
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Ca viên</th>
+          <th>Bè / Vai trò</th>
+          <th>SĐT</th>
+          <th>Chế độ</th>
+          <th>Ngày tham gia / Thâm niên</th>
+          <th>Bảo mật MK</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${list.map(m => {
+          const stBadge = m.trangThai === 'Đang hoạt động'
+            ? '<span class="badge present">🟢 Đang hoạt động</span>'
+            : (m.trangThai === 'Tạm nghỉ'
+              ? '<span class="badge permit">🟡 Tạm nghỉ</span>'
+              : '<span class="badge danger-badge">🔴 Nghỉ luôn</span>');
+
+          const daysText = (m.trangThai === 'Đang hoạt động' && m.soNgayThamGia !== null)
+            ? `<div style="color:#166534; font-weight:700; font-size:12px;">⏱️ ${m.soNgayThamGia} ngày hoạt động</div>`
+            : '';
+
+          const avatarHtml = m.anhDaiDien
+            ? `<img src="${escapeHtml(m.anhDaiDien)}" class="avatar-mini">`
+            : `<span class="avatar-mini">${escapeHtml(m.hoTen.substring(0, 2).toUpperCase())}</span>`;
+
+          return `
+            <tr>
+              <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  ${avatarHtml}
+                  <div>
+                    <div style="font-weight:700;">${escapeHtml(m.hoTen)}</div>
+                    <div class="muted" style="font-family:monospace; font-size:11px;">${m.ma}</div>
+                  </div>
+                </div>
+              </td>
+              <td><b>${escapeHtml(m.be)}</b><div class="muted">${escapeHtml(m.vaiTro)}</div></td>
+              <td>${escapeHtml(m.sdt || '—')}</td>
+              <td>${stBadge}</td>
+              <td><div>${escapeHtml(m.ngayThamGia || 'Chưa rõ')}</div>${daysText}</td>
+              <td>${m.daDoiMatKhau ? '<span class="badge present">Đã đổi MK</span>' : '<span class="badge permit">MK Mặc định</span>'}</td>
+              <td>
+                <button class="secondary action-btn" onclick="openMemberFormModal('${m.ma}')">✏️ Sửa</button>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function openMemberFormModal(ma) {
+  const m = ma ? allMembersMaster.find(x => x.ma === ma) : null;
+  document.getElementById('memModalTitle').textContent = m ? `Sửa hồ sơ: ${m.hoTen}` : '➕ Thêm Ca Viên Mới';
+  document.getElementById('mMa').value = m ? m.ma : '';
+  document.getElementById('mMa').readOnly = !!m;
+  document.getElementById('mTrangThai').value = m ? m.trangThai : 'Đang hoạt động';
+  document.getElementById('mHoTen').value = m ? m.hoTen : '';
+  document.getElementById('mSdt').value = m ? m.sdt : '';
+  document.getElementById('mBe').value = m ? (m.be || 'Soprano') : 'Soprano';
+  document.getElementById('mGioiTinh').value = m ? (m.gioiTinh || 'Nữ') : 'Nữ';
+
+  // Chuẩn hóa ngày tham gia sang YYYY-MM-DD cho input type="date"
+  let ymdJoin = '';
+  if (m && m.ngayThamGia) {
+    if (/^\d{4}-\d{2}-\d{2}/.test(m.ngayThamGia)) ymdJoin = m.ngayThamGia.substring(0, 10);
+    else if (m.ngayThamGia.includes('/')) {
+      const p = m.ngayThamGia.split('/');
+      if (p.length === 3) ymdJoin = `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}`;
+    }
+  }
+  document.getElementById('mNgayThamGia').value = ymdJoin;
+  document.getElementById('mNgaySinh').value = m ? m.ngaySinh : '';
+  document.getElementById('mNgayBonMang').value = m ? m.ngayBonMang : '';
+  document.getElementById('mGiaoXu').value = m ? m.giaoXu : '';
+  document.getElementById('mVaiTro').value = m ? m.vaiTro : 'Ca Viên';
+  document.getElementById('mAnhDaiDien').value = m ? (m.anhDaiDien || '') : '';
+  document.getElementById('mResetPass').checked = false;
+
+  document.getElementById('memberModal').classList.remove('hidden');
+}
+
+function closeMemberModal() {
+  document.getElementById('memberModal').classList.add('hidden');
+}
+
+async function saveMemberForm(e) {
+  e.preventDefault();
+  const payload = {
+    ma: document.getElementById('mMa').value.trim().toUpperCase(),
+    trangThai: document.getElementById('mTrangThai').value,
+    hoTen: document.getElementById('mHoTen').value.trim(),
+    sdt: document.getElementById('mSdt').value.trim(),
+    be: document.getElementById('mBe').value,
+    gioiTinh: document.getElementById('mGioiTinh').value,
+    ngayThamGia: document.getElementById('mNgayThamGia').value,
+    ngaySinh: document.getElementById('mNgaySinh').value.trim(),
+    ngayBonMang: document.getElementById('mNgayBonMang').value.trim(),
+    giaoXu: document.getElementById('mGiaoXu').value.trim(),
+    vaiTro: document.getElementById('mVaiTro').value.trim(),
+    anhDaiDien: document.getElementById('mAnhDaiDien').value.trim(),
+    resetPassword: document.getElementById('mResetPass').checked
+  };
+
+  const btn = document.getElementById('mSaveBtn');
+  btn.disabled = true; btn.textContent = 'Đang lưu...';
+  try {
+    const r = await jsonp({ api: 'admin_member_save', password: adminPassword, payload: JSON.stringify(payload) });
+    if (!r.success) return alert(r.message);
+    alert(r.message);
+    closeMemberModal();
+    await loadAllMembersMaster();
+    await loadAttendanceData();
+  } catch(err) { alert(err.message); }
+  finally { btn.disabled = false; btn.textContent = 'Lưu hồ sơ'; }
+}
+
+/* ==================== TAB 3: QUẢN LÝ CHƯƠNG TRÌNH ==================== */
 async function loadProgramsList() {
   try {
     const r = await jsonp({ api: 'registration_programs' });
@@ -583,10 +871,11 @@ function renderProgramList() {
       <div>
         <h4>${escapeHtml(p.tenBuoi)} (${p.maBuoi})</h4>
         <div class="muted">📅 ${p.ngay} lúc ${p.gio || '—'} · 📍 ${escapeHtml(p.diaDiem || 'Phòng tập')}</div>
+        ${p.hanChotDuBi ? `<div style="font-size:12px; color:#d97706;">⏳ Hạn chót Dự bị: ${escapeHtml(p.hanChotDuBi.replace('T', ' '))}</div>` : ''}
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button class="action-btn" style="background:#2563eb; color:#fff;" onclick="location.href='admin-program.html?maBuoi=' + encodeURIComponent('${p.maBuoi}')">📊 Tổng quan</button>
-        <button class="action-btn" style="background:#059669; color:#fff;" onclick="location.href='admin-registrations-v5.html?maBuoi=' + encodeURIComponent('${p.maBuoi}')">📋 Duyệt & Lịch sử</button>
+        <button class="action-btn" style="background:#059669; color:#fff;" onclick="location.href='admin-registrations-v5.html?maBuoi=' + encodeURIComponent('${p.maBuoi}')">📋 Duyệt & Cảnh báo</button>
         <button class="secondary action-btn" onclick="editProgram('${p.maBuoi}')">Sửa</button>
         <button class="danger action-btn" onclick="deleteProgramDirect('${p.maBuoi}')">Xóa</button>
       </div>
@@ -633,6 +922,7 @@ async function editProgram(maBuoi) {
     document.getElementById('progGio').value = p.gio || '';
     document.getElementById('progDiaDiem').value = p.diaDiem || '';
     document.getElementById('progHanChot').value = p.hanChot || '';
+    document.getElementById('progHanChotDuBi').value = p.hanChotDuBi || '';
     document.getElementById('progGioiHan').value = p.gioiHan || '';
     document.getElementById('progPhuongTien').value = p.phuongTien || 'KHÔNG ÁP DỤNG';
     document.getElementById('progDiemDon').value = p.diemDon || '';
@@ -654,6 +944,7 @@ async function saveProgram(e) {
     gio: document.getElementById('progGio').value,
     diaDiem: isTapHat ? 'Phòng tập' : document.getElementById('progDiaDiem').value.trim(),
     hanChot: isTapHat ? '' : document.getElementById('progHanChot').value,
+    hanChotDuBi: isTapHat ? '' : document.getElementById('progHanChotDuBi').value,
     gioiHan: isTapHat ? '' : document.getElementById('progGioiHan').value,
     phuongTien: isTapHat ? 'KHÔNG ÁP DỤNG' : document.getElementById('progPhuongTien').value,
     diemDon: isTapHat ? '' : document.getElementById('progDiemDon').value.trim(),
@@ -675,7 +966,7 @@ async function saveProgram(e) {
 }
 
 async function deleteProgramDirect(maBuoi) {
-  if (!confirm(`Xác nhận xóa hoàn toàn chương trình ${maBuoi} cùng toàn bộ điểm danh liên quan?`)) return;
+  if (!confirm(`Xác nhận xóa hoàn toàn chương trình ${maBuoi}?`)) return;
   try {
     const r = await jsonp({ api: 'admin_program_delete', password: adminPassword, maBuoi: maBuoi });
     if (!r.success) return alert(r.message);
@@ -690,11 +981,12 @@ function deleteCurrentProg() {
   if (currentEditingMaBuoi) deleteProgramDirect(currentEditingMaBuoi);
 }
 
-/* ==================== TAB 3: XUẤT QR PHÔI THẺ ==================== */
+/* ==================== TAB 4: XUẤT QR PHÔI THẺ ==================== */
 function renderQRList() {
   const box = document.getElementById('qrMemberListWrap');
-  if (!attendanceMembers.length) { box.innerHTML = '<div class="muted" style="padding:15px;">Đang nạp danh sách...</div>'; return; }
-  box.innerHTML = attendanceMembers.map(m => `
+  const source = allMembersMaster.length ? allMembersMaster.filter(m => m.trangThai === 'Đang hoạt động') : attendanceMembers;
+  if (!source.length) { box.innerHTML = '<div class="muted" style="padding:15px;">Đang nạp danh sách...</div>'; return; }
+  box.innerHTML = source.map(m => `
     <label class="qr-item">
       <input type="checkbox" class="qr-chk" value="${m.ma}" onchange="updateQRCount()">
       <div><strong>${escapeHtml(m.hoTen)}</strong> <span class="muted" style="font-family:monospace;">(${m.ma})</span></div>
@@ -723,12 +1015,11 @@ function getSelectedQRCodes() {
   return Array.from(document.querySelectorAll('.qr-chk:checked')).map(c => c.value);
 }
 
-// Vẽ Canvas chuẩn Template (1080x1350)
 function buildCardCanvas(member) {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const template = new Image();
     template.crossOrigin = 'anonymous';
-    template.src = 'template-qr.png'; // File phôi đặt trong member/template-qr.png
+    template.src = 'template-qr.png';
 
     template.onload = () => {
       const canvas = document.createElement('canvas');
@@ -736,15 +1027,12 @@ function buildCardCanvas(member) {
       const ctx = canvas.getContext('2d');
       ctx.drawImage(template, 0, 0, 1080, 1350);
 
-      // Tạo QR
       const div = document.createElement('div');
       new QRCode(div, { text: member.ma, width: 470, height: 470, correctLevel: QRCode.CorrectLevel.H });
 
       setTimeout(() => {
         const qrEl = div.querySelector('canvas') || div.querySelector('img');
         if (qrEl) ctx.drawImage(qrEl, 305, 696.4, 470, 470);
-
-        // Chèn mã số
         ctx.fillStyle = '#6b4527';
         ctx.font = 'bold 49px Arial';
         ctx.textAlign = 'center';
@@ -753,7 +1041,6 @@ function buildCardCanvas(member) {
       }, 70);
     };
 
-    // Nếu không có file template thì vẽ thẻ trắng dự phòng
     template.onerror = () => {
       const canvas = document.createElement('canvas');
       canvas.width = 500; canvas.height = 600;
@@ -780,7 +1067,8 @@ let previewCanvasObj = null;
 async function generateQRPreview() {
   const codes = getSelectedQRCodes();
   if (!codes.length) return alert('Hãy chọn ít nhất 1 ca viên.');
-  const m = attendanceMembers.find(x => x.ma === codes[0]);
+  const source = allMembersMaster.length ? allMembersMaster : attendanceMembers;
+  const m = source.find(x => x.ma === codes[0]);
 
   const canvas = await buildCardCanvas(m);
   previewCanvasObj = canvas;
@@ -800,9 +1088,10 @@ async function generateQRZipBatch() {
   if (!codes.length) return alert('Hãy chọn ít nhất 1 ca viên.');
   const prog = document.getElementById('qrBatchProgress');
   const zip = new JSZip();
+  const source = allMembersMaster.length ? allMembersMaster : attendanceMembers;
 
   for (let i = 0; i < codes.length; i++) {
-    const m = attendanceMembers.find(x => x.ma === codes[i]);
+    const m = source.find(x => x.ma === codes[i]);
     prog.textContent = `Đang xử lý ${i + 1}/${codes.length}: ${m.hoTen}...`;
     const canvas = await buildCardCanvas(m);
     const data = canvas.toDataURL('image/png').split(',')[1];
@@ -815,9 +1104,7 @@ async function generateQRZipBatch() {
   prog.textContent = '✅ Đã tải file zip thành công!';
 }
 
-function escapeHtml(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
-}
+/* ==================== TAB 5: BẢNG TIN ==================== */
 async function loadAdminBulletins() {
   const wrap = document.getElementById('adminBulListWrap');
   try {
@@ -843,7 +1130,6 @@ async function postBulletin(e) {
   e.preventDefault();
   const btn = document.getElementById('btnPostBul');
   btn.disabled = true; btn.textContent = 'Đang đăng...';
-
   try {
     const res = await jsonp({
       api: 'admin_bulletin_create',
@@ -871,31 +1157,9 @@ async function deleteBulletin(id) {
   } catch(e) { alert(e.message); }
 }
 
-function showSessionQRModal() {
-  if (!currentSession) return alert('Chưa chọn buổi.');
-  const sess = sessions.find(s => s.maBuoi === currentSession);
-  const modal = document.createElement('div');
-  modal.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px;';
-  modal.onclick = () => modal.remove();
-  modal.innerHTML = `
-    <div style="background:#fff; padding:24px; border-radius:20px; text-align:center; max-width:340px; width:100%;" onclick="event.stopPropagation()">
-      <h3 style="margin:0 0 6px; color:#1967d2;">MÃ QR ĐIỂM DANH BUỔI</h3>
-      <div style="font-size:13px; color:#4b5563; margin-bottom:14px;">${escapeHtml(sess ? sess.tenBuoi + ' (' + sess.ngay + ')' : currentSession)}</div>
-      <div id="sessionQrPopupHolder" style="display:flex; justify-content:center; padding:12px; border:3px solid #1967d2; border-radius:14px; margin-bottom:12px;"></div>
-      <div style="font-family:monospace; font-weight:bold; color:#111827; margin-bottom:14px;">SESSION:${escapeHtml(currentSession)}</div>
-      <button class="secondary" onclick="this.closest('div').parentElement.remove()">Đóng</button>
-    </div>
-  `;
-  document.body.appendChild(modal);
-  new QRCode(document.getElementById('sessionQrPopupHolder'), {
-    text: 'SESSION:' + currentSession,
-    width: 230,
-    height: 230,
-    correctLevel: QRCode.CorrectLevel.H
-  });
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
 }
-
-  
 </script>
 </body>
 </html>
