@@ -3,17 +3,46 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><title>Admin - Chi tiết chương trình</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#111827;background:#f3f4f6}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1100px;margin:auto;padding:18px 14px 42px}.card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 4px 18px rgba(0,0,0,.05)}h1,h2,p{margin-top:0}.muted{color:#6b7280}.hidden{display:none!important}button,input{min-height:44px;border-radius:11px;font:inherit}button{border:0;background:#111827;color:#fff;font-weight:700;padding:0 15px;cursor:pointer}button.secondary{background:#e5e7eb;color:#111827}input{border:1px solid #d1d5db;padding:0 12px;width:100%}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top button{width:auto}.toolbar{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{padding:14px;border-radius:14px;background:#f9fafb;text-align:center}.num{font-size:25px;font-weight:800}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #eee;white-space:nowrap}th{font-size:13px;color:#6b7280}.badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}.ok{background:#dcfce7;color:#166534}.pending{background:#fef3c7;color:#92400e}.cancel{background:#fee2e2;color:#991b1b}.notice{padding:11px;border-radius:11px;margin-top:10px}.error{background:#fee2e2;color:#991b1b}.success{background:#dcfce7;color:#166534}@media(max-width:700px){.toolbar{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#111827;background:#f3f4f6}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1100px;margin:auto;padding:18px 14px 42px}.card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 4px 18px rgba(0,0,0,.05)}h1,h2,p{margin-top:0}.muted{color:#6b7280}.hidden{display:none!important}button,input,select{min-height:44px;border-radius:11px;font:inherit}button{border:0;background:#111827;color:#fff;font-weight:700;padding:0 15px;cursor:pointer}button.secondary{background:#e5e7eb;color:#111827}input,select{border:1px solid #d1d5db;padding:0 12px;width:100%}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top button{width:auto}.toolbar{display:grid;grid-template-columns:1fr 190px auto auto;gap:10px;align-items:end}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{padding:14px;border-radius:14px;background:#f9fafb;text-align:center}.num{font-size:25px;font-weight:800}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #eee;white-space:nowrap}th{font-size:13px;color:#6b7280}.badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700}.ok{background:#dcfce7;color:#166534}.pending{background:#fef3c7;color:#92400e}.cancel{background:#fee2e2;color:#991b1b}.none{background:#f3f4f6;color:#4b5563}.notice{padding:11px;border-radius:11px;margin-top:10px}.error{background:#fee2e2;color:#991b1b}.success{padding:11px;border-radius:11px;margin-top:10px;background:#dcfce7;color:#166534}.avatar-mini{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#eaf2ff;color:#1967d2;font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-right:8px}@media(max-width:760px){.toolbar{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body><div class="wrap">
 <div class="card" id="loginCard"><h1>Chi tiết chương trình</h1><p class="muted">Đăng nhập Admin để xem đăng ký, điểm danh và xuất danh sách.</p><input id="password" type="password" placeholder="Mật khẩu Admin" autocomplete="current-password"><button id="loginBtn" style="width:100%;margin-top:10px">Đăng nhập</button><div id="msg" class="notice hidden"></div></div>
 <div id="app" class="hidden">
-<div class="card"><div class="top"><div><h1 id="title">Chương trình</h1><p id="meta" class="muted"></p></div><button class="secondary" onclick="back()">← Danh sách</button></div></div>
-<div class="card"><div class="stats"><div class="stat"><div class="num" id="registered">0</div><div>Đã đăng ký</div></div><div class="stat"><div class="num" id="present">0</div><div>Đã điểm danh</div></div><div class="stat"><div class="num" id="pending">0</div><div>Chưa điểm danh</div></div><div class="stat"><div class="num" id="cancelled">0</div><div>Đã hủy</div></div></div></div>
-<div class="card"><div class="toolbar"><div><label>Tìm kiếm</label><input id="search" placeholder="Tên, mã ca viên, bè..."></div><button onclick="loadRows()">Làm mới</button><button onclick="exportCsv()">Xuất CSV</button></div></div>
-<div class="card"><div class="table-wrap"><table><thead><tr><th>Mã</th><th>Họ tên</th><th>Bè</th><th>Đăng ký</th><th>Điểm danh</th><th>Phương thức</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="card"><div class="top"><div><h1 id="title">Chương trình</h1><p id="meta" class="muted"></p></div><button class="secondary" onclick="back()">← Admin Hub</button></div></div>
+<div class="card"><div class="stats">
+  <div class="stat"><div class="num" style="color:#166534" id="registered">0</div><div>Đăng ký ĐI</div></div>
+  <div class="stat"><div class="num" style="color:#1967d2" id="present">0</div><div>Đã điểm danh</div></div>
+  <div class="stat"><div class="num" style="color:#d97706" id="pending">0</div><div>Chưa điểm danh</div></div>
+  <div class="stat"><div class="num" style="color:#6b7280" id="notRegCount">0</div><div>Chưa đăng ký</div></div>
 </div></div>
+<div class="card"><div class="toolbar">
+  <div><label>Tìm kiếm</label><input id="search" placeholder="Tên, mã ca viên, bè..."></div>
+  <div><label>Lọc trạng thái</label><select id="statusFilter" onchange="render()">
+    <option value="ALL">Tất cả</option>
+    <option value="ĐI">✓ Đăng ký ĐI</option>
+    <option value="CHƯA ĐĂNG KÝ">Chưa đăng ký</option>
+    <option value="DỰ BỊ">◐ Dự bị</option>
+    <option value="KHÔNG ĐI">✕ Không đi</option>
+    <option value="CHỜ DUYỆT">⏳ Chờ duyệt</option>
+  </select></div>
+  <button onclick="loadRows()">Làm mới</button>
+  <button onclick="exportCsv()">Xuất CSV</button>
+</div></div>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>Ca viên</th><th>Bè</th><th>Trạng thái đăng ký</th><th>Xe / Điểm đón</th><th>Điểm danh</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</div></div>
+
+<!-- POPUP XEM ẢNH & THÔNG TIN CA VIÊN -->
+<div id="profilePopup" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px" onclick="this.classList.add('hidden')">
+  <div style="background:#fff;border-radius:20px;padding:24px;max-width:340px;width:100%;text-align:center" onclick="event.stopPropagation()">
+    <div id="ppAvatar" style="width:120px;height:120px;border-radius:50%;margin:0 auto 12px;background:#eaf2ff;color:#1967d2;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid #1967d2"></div>
+    <h3 id="ppName" style="margin:0 0 4px"></h3>
+    <div id="ppMeta" class="muted" style="margin-bottom:12px"></div>
+    <div id="ppDetails" style="text-align:left;background:#f9fafb;padding:12px;border-radius:12px;font-size:13px;line-height:1.6;margin-bottom:14px"></div>
+    <button class="secondary" style="width:100%" onclick="document.getElementById('profilePopup').classList.add('hidden')">Đóng</button>
+  </div>
+</div>
+
 <script>
 const API = 'https://diem-danh-api.remybakery89.workers.dev';
 let password=sessionStorage.getItem('adminRegistrationPassword')||'';let dataRows=[];let program=null;
@@ -22,9 +51,50 @@ function esc(s){return String(s??'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&l
 function jsonp(params){return new Promise((resolve,reject)=>{const cb='cb_'+Date.now()+'_'+Math.random().toString(36).slice(2),script=document.createElement('script');const q=new URLSearchParams({...params,callback:cb});const timer=setTimeout(()=>{cleanup();reject(new Error('Kết nối máy chủ quá lâu.'))},15000);function cleanup(){clearTimeout(timer);delete window[cb];script.remove()}window[cb]=d=>{cleanup();resolve(d)};script.onerror=()=>{cleanup();reject(new Error('Không kết nối được máy chủ.'))};script.src=API+'?'+q;document.body.appendChild(script)})}
 function msg(text,ok=false){const e=document.getElementById('msg');e.textContent=text;e.className='notice '+(ok?'success':'error');e.classList.remove('hidden')}
 async function login(){const p=document.getElementById('password').value;if(!p)return msg('Vui lòng nhập mật khẩu.');document.getElementById('loginBtn').disabled=true;try{const r=await jsonp({api:'registration_admin',password:p});if(!r.success){msg(r.message||'Mật khẩu không đúng.');return}password=p;sessionStorage.setItem('adminRegistrationPassword',p);document.getElementById('loginCard').classList.add('hidden');document.getElementById('app').classList.remove('hidden');await loadRows()}catch(e){msg(e.message)}finally{document.getElementById('loginBtn').disabled=false}}
-async function loadRows(){if(!maBuoi){msg('Thiếu mã chương trình.');return}const r=await jsonp({api:'registration_attendance_admin',password,maBuoi});if(!r.success){msg(r.message||'Không tải được dữ liệu.');return}program=r.program||{};dataRows=r.rows||[];document.getElementById('title').textContent=program.tenBuoi||maBuoi;document.getElementById('meta').textContent=[program.maBuoi,program.ngay,program.gio,program.diaDiem].filter(Boolean).join(' · ');document.getElementById('registered').textContent=r.stats?.daDangKy||0;document.getElementById('present').textContent=r.stats?.daDiemDanh||0;document.getElementById('pending').textContent=r.stats?.chuaDiemDanh||0;document.getElementById('cancelled').textContent=r.stats?.daHuy||0;render()}
-function render(){const q=document.getElementById('search').value.trim().toLowerCase();const list=dataRows.filter(x=>!q||[x.ma,x.hoTen,x.be,x.trangThaiDangKy].join(' ').toLowerCase().includes(q));document.getElementById('rows').innerHTML=list.length?list.map(x=>{const reg=x.trangThaiDangKy==='ĐÃ ĐĂNG KÝ'?'<span class="badge ok">Đã đăng ký</span>':'<span class="badge cancel">Đã hủy</span>';const att=x.daDiemDanh?`<span class="badge ok">✓ ${esc(x.thoiGianDiemDanh)}</span>`:(x.trangThaiDangKy==='ĐÃ ĐĂNG KÝ'?'<span class="badge pending">Chưa điểm danh</span>':'<span class="muted">—</span>');return `<tr><td>${esc(x.ma)}</td><td>${esc(x.hoTen)}</td><td>${esc(x.be)}</td><td>${reg}<br><small class="muted">${esc(x.thoiGianDangKy)}</small></td><td>${att}</td><td>${esc(x.phuongThucDiemDanh||'—')}</td></tr>`}).join(''):'<tr><td colspan="6" class="muted">Không có dữ liệu.</td></tr>'}
-function exportCsv(){const header=['Mã ca viên','Họ tên','Bè','Đăng ký','Thời gian đăng ký','Điểm danh','Thời gian điểm danh','Phương thức'];const lines=[header,...dataRows.map(x=>[x.ma,x.hoTen,x.be,x.trangThaiDangKy,x.thoiGianDangKy,x.daDiemDanh?'ĐÃ ĐIỂM DANH':'CHƯA ĐIỂM DANH',x.thoiGianDiemDanh||'',x.phuongThucDiemDanh||''])].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(program?.maBuoi||'chuong-trinh')+'_dang-ky.csv';a.click();URL.revokeObjectURL(a.href)}
-function back(){location.href='admin-dashboard.html'}
+async function loadRows(){if(!maBuoi){msg('Thiếu mã chương trình.');return}const r=await jsonp({api:'registration_attendance_admin',password,maBuoi});if(!r.success){msg(r.message||'Không tải được dữ liệu.');return}program=r.program||{};dataRows=r.rows||[];document.getElementById('title').textContent=program.tenBuoi||maBuoi;document.getElementById('meta').textContent=[program.maBuoi,program.ngay,program.gio,program.diaDiem].filter(Boolean).join(' · ');document.getElementById('registered').textContent=r.stats?.daDangKy||0;document.getElementById('present').textContent=r.stats?.daDiemDanh||0;document.getElementById('pending').textContent=r.stats?.chuaDiemDanh||0;document.getElementById('notRegCount').textContent=r.stats?.chuaDangKy||0;render()}
+
+function regBadge(st){
+  if(st==='ĐI') return '<span class="badge ok">✓ ĐI</span>';
+  if(st==='KHÔNG ĐI') return '<span class="badge cancel">✕ KHÔNG ĐI</span>';
+  if(st==='DỰ BỊ') return '<span class="badge pending">◐ DỰ BỊ</span>';
+  if(st==='CHỜ DUYỆT') return '<span class="badge pending">⏳ CHỜ DUYỆT</span>';
+  return '<span class="badge none">Chưa đăng ký</span>';
+}
+
+function openMemberCard(ma){
+  const x = dataRows.find(r=>r.ma===ma);
+  if(!x) return;
+  const av = document.getElementById('ppAvatar');
+  if(x.anhDaiDien) av.innerHTML = `<img src="${esc(x.anhDaiDien)}" style="width:100%;height:100%;object-fit:cover">`;
+  else av.textContent = x.hoTen.substring(0,2).toUpperCase();
+  document.getElementById('ppName').textContent = x.hoTen;
+  document.getElementById('ppMeta').textContent = `${x.ma} · Bè ${x.be}`;
+  document.getElementById('ppDetails').innerHTML = `
+    <div>📞 SĐT: <b>${esc(x.sdt||'Chưa có')}</b></div>
+    <div>📋 Đăng ký: <b>${esc(x.trangThaiDangKy)}</b></div>
+    ${x.diemDon ? `<div>🚌 Điểm đón: <b>${esc(x.diemDon)}</b></div>` : ''}
+    <div>✅ Điểm danh: <b>${x.daDiemDanh ? esc(x.thoiGianDiemDanh) : 'Chưa điểm danh'}</b></div>
+  `;
+  document.getElementById('profilePopup').classList.remove('hidden');
+}
+
+function render(){
+  const q=document.getElementById('search').value.trim().toLowerCase();
+  const sf=document.getElementById('statusFilter').value;
+  const list=dataRows.filter(x=>{
+    const mq = !q||[x.ma,x.hoTen,x.be,x.trangThaiDangKy].join(' ').toLowerCase().includes(q);
+    const ms = sf==='ALL' || x.trangThaiDangKy===sf;
+    return mq && ms;
+  });
+  document.getElementById('rows').innerHTML=list.length?list.map(x=>{
+    const av = x.anhDaiDien ? `<img src="${esc(x.anhDaiDien)}" class="avatar-mini">` : `<span class="avatar-mini">${esc(x.hoTen.substring(0,2).toUpperCase())}</span>`;
+    const att=x.daDiemDanh?`<span class="badge ok">✓ ${esc(x.thoiGianDiemDanh)}</span>`:(x.trangThaiDangKy==='ĐI'?'<span class="badge pending">Chưa điểm danh</span>':'<span class="muted">—</span>');
+    const xe = (x.phuongTien||x.diemDon) ? `<b>${esc(x.phuongTien)}</b><br><small class="muted">${esc(x.diemDon)}</small>` : '—';
+    return `<tr style="cursor:pointer" onclick="openMemberCard('${esc(x.ma)}')"><td>${av}<b>${esc(x.hoTen)}</b><br><small class="muted" style="margin-left:42px">${esc(x.ma)}</small></td><td>${esc(x.be)}</td><td>${regBadge(x.trangThaiDangKy)}<br><small class="muted">${esc(x.thoiGianDangKy)}</small></td><td>${xe}</td><td>${att}</td></tr>`;
+  }).join(''):'<tr><td colspan="5" class="muted">Không có dữ liệu.</td></tr>';
+}
+
+function exportCsv(){const header=['Mã ca viên','Họ tên','Bè','Trạng thái đăng ký','Thời gian đăng ký','Phương tiện','Điểm đón','Điểm danh','Thời gian điểm danh'];const lines=[header,...dataRows.map(x=>[x.ma,x.hoTen,x.be,x.trangThaiDangKy,x.thoiGianDangKy,x.phuongTien||'',x.diemDon||'',x.daDiemDanh?'ĐÃ ĐIỂM DANH':'CHƯA ĐIỂM DANH',x.thoiGianDiemDanh||''])].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(program?.maBuoi||'chuong-trinh')+'_tong-quan.csv';a.click();URL.revokeObjectURL(a.href)}
+function back(){location.href='admin.html'}
 document.getElementById('loginBtn').onclick=login;document.getElementById('password').onkeydown=e=>{if(e.key==='Enter')login()};document.getElementById('search').oninput=render;if(password){document.getElementById('password').value=password;login()}
 </script></body></html>
