@@ -55,6 +55,13 @@
     .qr-list-box { max-height: 400px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
     .qr-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #f3f4f6; cursor: pointer; }
     .qr-item input { width: 18px; min-height: 18px; }
+    .car-box { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; background: #fafafa; }
+    @media print {
+      body * { visibility: hidden; }
+      #carRosterPrintArea, #carRosterPrintArea * { visibility: visible; }
+      #carRosterPrintArea { position: absolute; left: 0; top: 0; width: 100%; }
+      .no-print { display: none !important; }
+    }
     @media(max-width: 700px) { .grid, .qr-grid { grid-template-columns: 1fr; } .admin-header { flex-direction: column; align-items: stretch; } }
   </style>
 </head>
@@ -85,6 +92,7 @@
     <div class="nav-tabs">
       <div class="tab-btn active" onclick="switchAdminTab('tabAttendance', this)">📊 Điểm Danh & Chuyên Cần</div>
       <div class="tab-btn" onclick="switchAdminTab('tabMembers', this)">👥 Quản Lý Ca Viên</div>
+      <div class="tab-btn" onclick="switchAdminTab('tabCars', this)">🚌 Danh Sách Theo Xe</div>
       <div class="tab-btn" onclick="switchAdminTab('tabAbsenceRequests', this)">🙋 Duyệt Xin Vắng</div>
       <div class="tab-btn" onclick="switchAdminTab('tabPrograms', this)">📅 Quản Lý Chương Trình</div>
       <div class="tab-btn" onclick="switchAdminTab('tabQRCards', this)">📷 Xuất Mã QR Thẻ</div>
@@ -157,7 +165,30 @@
       </div>
     </div>
 
-    <!-- TAB 3: DUYỆT XIN VẮNG -->
+    <!-- TAB 3: DANH SÁCH CA VIÊN ĐĂNG KÝ THEO XE -->
+    <div id="tabCars" class="tab-content hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;">🚌 Danh Sách Đăng Ký Theo Xe</h3>
+            <div class="muted">Chỉ định trưởng xe, đổi xe cho ca viên và gửi thông báo tự động.</div>
+          </div>
+          <div style="display:flex; gap:8px; width:auto;">
+            <button class="primary action-btn" onclick="printCarRoster()">🖨️ In danh sách theo xe</button>
+            <button class="secondary action-btn" onclick="loadCarRosterAdmin()">🔄 Làm mới</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Chọn chương trình</label>
+          <select id="carProgramSelect" onchange="loadCarRosterAdmin()"></select>
+        </div>
+
+        <div id="carRosterPrintArea"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: DUYỆT XIN VẮNG -->
     <div id="tabAbsenceRequests" class="tab-content hidden">
       <div class="card">
         <h3>🙋 Danh Sách Yêu Cầu Xin Vắng (Nghỉ tập hát / Tạm nghỉ / Nghỉ luôn)</h3>
@@ -165,7 +196,7 @@
       </div>
     </div>
 
-    <!-- TAB 4: QUẢN LÝ CHƯƠNG TRÌNH -->
+    <!-- TAB 5: QUẢN LÝ CHƯƠNG TRÌNH -->
     <div id="tabPrograms" class="tab-content hidden">
       <div class="card">
         <h3>Các chương trình hiện có</h3>
@@ -185,32 +216,17 @@
           </div>
 
           <div class="grid">
-            <div class="full">
-              <label>Tên chương trình *</label>
-              <input type="text" id="progTen" required value="Tập hát thường kỳ">
-            </div>
-            <div>
-              <label>Ngày diễn ra *</label>
-              <input type="date" id="progNgay" required>
-            </div>
-            <div>
-              <label>Giờ *</label>
-              <input type="time" id="progGio" required value="19:30">
-            </div>
+            <div class="full"><label>Tên chương trình *</label><input type="text" id="progTen" required value="Tập hát thường kỳ"></div>
+            <div><label>Ngày diễn ra *</label><input type="date" id="progNgay" required></div>
+            <div><label>Giờ *</label><input type="time" id="progGio" required value="19:30"></div>
 
             <div class="prog-event-field hidden"><label>Địa điểm</label><input type="text" id="progDiaDiem" placeholder="Nhà thờ..."></div>
             <div class="prog-event-field hidden"><label>Hạn chót đăng ký chính thức</label><input type="datetime-local" id="progHanChot"></div>
             <div class="prog-event-field hidden"><label>⏳ Hạn chót đăng ký DỰ BỊ</label><input type="datetime-local" id="progHanChotDuBi"></div>
             <div class="prog-event-field hidden"><label>Giới hạn người</label><input type="number" id="progGioiHan" placeholder="Ví dụ: 80"></div>
 
-            <div class="prog-event-field hidden">
-              <label>🚌 Số xe</label>
-              <input type="number" id="progSoXe" min="1" value="1">
-            </div>
-            <div class="prog-event-field hidden">
-              <label>💺 Số chỗ mỗi xe (Sau khi điền số xe)</label>
-              <input type="number" id="progSoChoMoiXe" min="1" value="45">
-            </div>
+            <div class="prog-event-field hidden"><label>🚌 Số xe</label><input type="number" id="progSoXe" min="1" value="1"></div>
+            <div class="prog-event-field hidden"><label>💺 Số chỗ mỗi xe (Sau khi điền số xe)</label><input type="number" id="progSoChoMoiXe" min="1" value="45"></div>
 
             <div class="prog-event-field hidden">
               <label>Phương tiện đưa đón</label>
@@ -219,19 +235,10 @@
                 <option value="ÁP DỤNG">ÁP DỤNG (Có xe chung & xe riêng)</option>
               </select>
             </div>
-            <div class="prog-event-field hidden" id="progPickupWrap">
-              <label>Điểm đón xe chung (cách nhau dấu phẩy)</label>
-              <input type="text" id="progDiemDon" placeholder="Nhà thờ, Hàng Xanh...">
-            </div>
+            <div class="prog-event-field hidden" id="progPickupWrap"><label>Điểm đón xe chung (cách nhau dấu phẩy)</label><input type="text" id="progDiemDon" placeholder="Nhà thờ, Hàng Xanh..."></div>
 
-            <div class="full">
-              <label>⏰ Nội dung nhắc nhở tự động trước 2 ngày diễn ra</label>
-              <input type="text" id="progLoiNhac2Ngay" placeholder="Ví dụ: Nhớ mang đồng phục và tập kỹ bài lễ...">
-            </div>
-            <div class="full">
-              <label>⚙️ Cài đặt hiển thị Tổng quan chương trình</label>
-              <input type="text" id="progCaiDatTongQuan" placeholder="Ghi chú / tiêu chí tổng quan của Admin...">
-            </div>
+            <div class="full"><label>⏰ Nội dung nhắc nhở tự động trước 2 ngày diễn ra</label><input type="text" id="progLoiNhac2Ngay" placeholder="Ví dụ: Nhớ mang đồng phục và tập kỹ bài lễ..."></div>
+            <div class="full"><label>⚙️ Cài đặt hiển thị Tổng quan chương trình</label><input type="text" id="progCaiDatTongQuan" placeholder="Ghi chú / tiêu chí tổng quan của Admin..."></div>
           </div>
 
           <div style="display:flex; gap:8px; margin-top:14px;">
@@ -243,7 +250,7 @@
       </div>
     </div>
 
-    <!-- TAB 5: XUẤT QR PHÔI THẺ -->
+    <!-- TAB 6: XUẤT QR PHÔI THẺ -->
     <div id="tabQRCards" class="tab-content hidden">
       <div class="card">
         <div class="qr-grid">
@@ -272,7 +279,7 @@
       </div>
     </div>
 
-    <!-- TAB 6: BẢNG TIN -->
+    <!-- TAB 7: BẢNG TIN -->
     <div id="tabBulletinAdmin" class="tab-content hidden">
       <div class="card">
         <h3>📢 Đăng Thông Báo Mới</h3>
@@ -400,29 +407,41 @@ function switchAdminTab(tabId, btn) {
 
   if (tabId === 'tabQRCards') renderQRList();
   if (tabId === 'tabMembers') loadAllMembersMaster();
+  if (tabId === 'tabCars') populateCarProgramSelect();
   if (tabId === 'tabAbsenceRequests') loadAbsenceRequestsAdmin();
   if (tabId === 'tabBulletinAdmin') loadAdminBulletins();
 }
 
+/* POPUP AVATAR TRONG QUẢN LÝ CA VIÊN (CHỈ THÊM MỤC ĐÃ THAM GIA, GIỮ NGUYÊN CÁC THÔNG TIN HIỆN TẠI) */
 function viewAdminMemberCard(ma) {
   const m = allMembersMaster.find(x => x.ma === ma) || attendanceMembers.find(x => x.ma === ma);
   if (!m) return;
   const avHtml = m.anhDaiDien
     ? `<img src="${escapeHtml(m.anhDaiDien)}" style="width:100%;height:100%;object-fit:cover;">`
     : escapeHtml(m.hoTen.substring(0, 2).toUpperCase());
+
+  const attendedList = Array.isArray(m.lichSuThamGia) ? m.lichSuThamGia : [];
+  const attendedHtml = attendedList.length
+    ? attendedList.map(a => `<div style="padding:4px 0; border-top:1px dashed #e5e7eb; font-size:12px;">✅ <b>${escapeHtml(a.tenBuoi)}</b> (${escapeHtml(a.ngay)}) · ${escapeHtml(a.thoiGian)}</div>`).join('')
+    : '<div class="muted" style="font-size:12px;">Chưa có buổi nào đã tham gia.</div>';
+
   const modal = document.createElement('div');
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;';
   modal.onclick = () => modal.remove();
   modal.innerHTML = `
-    <div style="background:#fff;border-radius:20px;padding:24px;max-width:350px;width:100%;text-align:center;" onclick="event.stopPropagation()">
+    <div style="background:#fff;border-radius:20px;padding:24px;max-width:360px;width:100%;text-align:center;max-height:90vh;overflow-y:auto;" onclick="event.stopPropagation()">
       <div style="width:120px;height:120px;border-radius:50%;margin:0 auto 12px;background:#eaf2ff;color:#1967d2;font-size:38px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid #1967d2;">${avHtml}</div>
       <div style="font-size:19px;font-weight:800;">${escapeHtml((m.tenThanh ? m.tenThanh + ' ' : '') + m.hoTen)}</div>
       <div style="font-size:13px;color:#1967d2;font-weight:700;margin-bottom:12px;">${escapeHtml(m.ma)} • Bè ${escapeHtml(m.be || '')}</div>
-      <div style="text-align:left;background:#f8fafc;padding:12px;border-radius:12px;font-size:13px;line-height:1.7;margin-bottom:14px;">
+      <div style="text-align:left;background:#f8fafc;padding:12px;border-radius:12px;font-size:13px;line-height:1.7;margin-bottom:12px;">
         <div>📞 SĐT: <b>${escapeHtml(m.sdt || 'Chưa có')}</b></div>
         <div>🎨 Năng khiếu: <b>${escapeHtml(m.nangKhieu || '—')}</b></div>
         <div>⏳ Thâm niên: <b>${Number(m.thamNienNam || 0)} năm</b></div>
         <div>🎭 Vai trò: <b>${escapeHtml(m.vaiTro || 'Ca Viên')}</b></div>
+      </div>
+      <div style="text-align:left;background:#f0fdf4;border:1px solid #bbf7d0;padding:10px 12px;border-radius:12px;margin-bottom:14px;">
+        <div style="font-weight:700;font-size:13px;color:#166534;margin-bottom:4px;">✅ Đã tham gia (${attendedList.length})</div>
+        ${attendedHtml}
       </div>
       <button class="secondary" style="width:100%;" onclick="this.closest('div').parentElement.remove()">Đóng</button>
     </div>
@@ -633,7 +652,6 @@ function openMemberFormModal(ma) {
   document.getElementById('mResetPass').checked = false;
   document.getElementById('memberModal').classList.remove('hidden');
 }
-
 function closeMemberModal() { document.getElementById('memberModal').classList.add('hidden'); }
 
 async function saveMemberForm(e) {
@@ -667,6 +685,133 @@ async function saveMemberForm(e) {
     await loadAttendanceData();
   } catch(err) { alert(err.message); }
   finally { btn.disabled = false; btn.textContent = 'Lưu hồ sơ'; }
+}
+
+/* DANH SÁCH CA VIÊN ĐĂNG KÝ THEO XE, IN, CHỈ ĐỊNH TRƯỞNG XE, ĐỔI XE & GỬI THÔNG BÁO */
+let currentCarRosterData = null;
+
+function populateCarProgramSelect() {
+  const sel = document.getElementById('carProgramSelect');
+  if (!allPrograms.length) return;
+  sel.innerHTML = allPrograms.map(p => `<option value="${escapeHtml(p.maBuoi)}">${escapeHtml(p.tenBuoi)} (${escapeHtml(p.ngay)}) — ${p.soXe || 1} xe</option>`).join('');
+  if (currentSession && allPrograms.some(p => p.maBuoi === currentSession)) sel.value = currentSession;
+  loadCarRosterAdmin();
+}
+
+async function loadCarRosterAdmin() {
+  const maBuoi = document.getElementById('carProgramSelect').value;
+  if (!maBuoi) return;
+  const area = document.getElementById('carRosterPrintArea');
+  area.innerHTML = '<div class="muted" style="padding:20px; text-align:center;">Đang tải danh sách xe...</div>';
+  try {
+    const r = await jsonp({ api: 'admin_car_roster', password: adminPassword, maBuoi });
+    if (!r.success) { area.innerHTML = `<div class="muted">${r.message}</div>`; return; }
+    currentCarRosterData = r;
+    renderCarRosterAdmin();
+  } catch(e) { area.innerHTML = `<div class="muted">${e.message}</div>`; }
+}
+
+function renderCarRosterAdmin() {
+  const data = currentCarRosterData;
+  if (!data) return;
+  const area = document.getElementById('carRosterPrintArea');
+  const numCars = data.buoi.soXe || 1;
+  const seatsPerCar = data.buoi.soChoMoiXe || 45;
+  const passengers = data.passengers || [];
+  const leaderMap = data.buoi.truongXeMap || {};
+
+  let html = `<div style="margin-bottom:12px; font-weight:700; color:#111827;">
+    Chương trình: ${escapeHtml(data.buoi.tenBuoi)} • Ngày: ${escapeHtml(data.buoi.ngay)} • Tổng xe: ${numCars} (${seatsPerCar} chỗ/xe) • Tổng hành khách (ĐI): ${passengers.length}
+  </div>`;
+
+  for (let carNum = 1; carNum <= numCars; carNum++) {
+    const listOnCar = passengers.filter(p => Number(p.so_xe_phan || 1) === carNum);
+    const leaderCode = leaderMap[String(carNum)] || '';
+    const leaderObj = passengers.find(p => p.ma_ca_vien === leaderCode);
+
+    const candidateOptions = passengers.map(p =>
+      `<option value="${escapeHtml(p.ma_ca_vien)}" ${p.ma_ca_vien === leaderCode ? 'selected' : ''}>${escapeHtml(p.ho_ten)} (${escapeHtml(p.ma_ca_vien)} • ${escapeHtml(p.be || '')})</option>`
+    ).join('');
+
+    html += `
+      <div class="car-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+          <div>
+            <h4 style="margin:0; color:#1967d2;">🚌 XE ${carNum} (${listOnCar.length}/${seatsPerCar} chỗ)</h4>
+            <div style="font-size:12.5px; margin-top:3px;">👑 Trưởng xe: <b>${leaderObj ? escapeHtml(leaderObj.ho_ten + ' (' + leaderObj.ma_ca_vien + ')') : 'Chưa chỉ định'}</b></div>
+          </div>
+          <div class="no-print" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; width:auto;">
+            <select id="leaderSelect_${carNum}" style="min-height:36px; height:36px; width:auto; font-size:12px;">
+              <option value="">-- Chọn trưởng xe ${carNum} --</option>
+              ${candidateOptions}
+            </select>
+            <button type="button" class="primary action-btn" onclick="assignLeaderForCar(${carNum})">👑 Chỉ định trưởng xe</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table style="min-width:580px;">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Họ và tên</th>
+                <th>Mã / Bè</th>
+                <th>SĐT</th>
+                <th>Điểm đón</th>
+                <th class="no-print">Đổi xe</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${listOnCar.length ? listOnCar.map((p, idx) => {
+                const isLeader = p.ma_ca_vien === leaderCode || Number(p.la_truong_xe || 0) === 1;
+                let carOpts = '';
+                for (let c = 1; c <= numCars; c++) {
+                  carOpts += `<option value="${c}" ${c === carNum ? 'selected' : ''}>Xe ${c}</option>`;
+                }
+                return `<tr>
+                  <td>${idx + 1}</td>
+                  <td><b>${escapeHtml(p.ho_ten)}</b> ${isLeader ? '<span class="badge permit">👑 Trưởng xe</span>' : ''}</td>
+                  <td>${escapeHtml(p.ma_ca_vien)} · ${escapeHtml(p.be || '')}</td>
+                  <td>${escapeHtml(p.sdt || '—')}</td>
+                  <td>${escapeHtml(p.diem_don || '—')}</td>
+                  <td class="no-print">
+                    <select style="min-height:32px; height:32px; width:auto; font-size:12px;" onchange="movePassengerToCar('${escapeHtml(p.ma_ca_vien)}', this.value)">
+                      ${carOpts}
+                    </select>
+                  </td>
+                </tr>`;
+              }).join('') : '<tr><td colspan="6" class="muted">Chưa có hành khách nào trên xe này.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  area.innerHTML = html;
+}
+
+async function assignLeaderForCar(carNum) {
+  const sel = document.getElementById(`leaderSelect_${carNum}`);
+  const ma = sel ? sel.value : '';
+  if (!ma) return alert('Vui lòng chọn ca viên để chỉ định làm trưởng xe.');
+  const maBuoi = document.getElementById('carProgramSelect').value;
+  const r = await jsonp({ api: 'admin_assign_car_leader', password: adminPassword, maBuoi, soXe: carNum, ma });
+  if (!r.success) return alert(r.message);
+  alert('✅ ' + r.message);
+  await loadCarRosterAdmin();
+}
+
+async function movePassengerToCar(ma, xeMoi) {
+  const maBuoi = document.getElementById('carProgramSelect').value;
+  const r = await jsonp({ api: 'admin_move_passenger_car', password: adminPassword, maBuoi, ma, xeMoi });
+  if (!r.success) return alert(r.message);
+  alert('✅ ' + r.message);
+  await loadCarRosterAdmin();
+}
+
+function printCarRoster() {
+  window.print();
 }
 
 /* DUYỆT XIN VẮNG */
@@ -731,7 +876,7 @@ function renderProgramList() {
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button class="action-btn" style="background:#2563eb; color:#fff;" onclick="location.href='admin-program.html?maBuoi=' + encodeURIComponent('${p.maBuoi}')">📊 Tổng quan</button>
-        <button class="action-btn" style="background:#059669; color:#fff;" onclick="location.href='admin-registrations-v5.html?maBuoi=' + encodeURIComponent('${p.maBuoi}')">📋 Duyệt & Xe</button>
+        <button class="action-btn" style="background:#059669; color:#fff;" onclick="location.href='admin-registrations-v5.html?maBuoi=' + encodeURIComponent('${p.maBuoi}')">📋 Duyệt & Cảnh báo</button>
         <button class="secondary action-btn" onclick="editProgram('${p.maBuoi}')">Sửa</button>
         <button class="danger action-btn" onclick="deleteProgramDirect('${p.maBuoi}')">Xóa</button>
       </div>
