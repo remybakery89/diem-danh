@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scyc-cache-v4';
+const CACHE_NAME = 'scyc-cache-v5';
 const API_URL = 'https://diem-danh-api.remybakery89.workers.dev';
 
 self.addEventListener('install', (event) => {
@@ -20,23 +20,31 @@ self.addEventListener('push', (event) => {
     let body = 'Bạn có thông báo mới từ Ban Điều Hành.';
     let splashType = '';
     let maCaVien = '';
+    let lastSeenMs = 0;
 
     try {
       const cache = await caches.open(CACHE_NAME);
-      const cachedReq = await cache.match('/__scyc_active_member__');
-      if (cachedReq) {
-        maCaVien = (await cachedReq.text()).trim();
-      }
+      const cachedMember = await cache.match('/__scyc_active_member__');
+      if (cachedMember) maCaVien = (await cachedMember.text()).trim();
+
+      const cachedMs = await cache.match('/__scyc_last_event_ms__');
+      if (cachedMs) lastSeenMs = Number((await cachedMs.text()).trim()) || 0;
     } catch (e) {}
 
     try {
-      const q = maCaVien ? `?api=push_latest_payload&ma=${encodeURIComponent(maCaVien)}` : `?api=push_latest_payload`;
+      const q = `?api=push_latest_payload&ma=${encodeURIComponent(maCaVien)}&lastSeenMs=${lastSeenMs}`;
       const resp = await fetch(API_URL + q, { cache: 'no-store' });
       const data = await resp.json();
       if (data && data.success) {
         if (data.title) title = data.title;
         if (data.body) body = data.body;
         if (data.splashType) splashType = data.splashType;
+        if (data.eventMs) {
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put('/__scyc_last_event_ms__', new Response(String(data.eventMs)));
+          } catch (e) {}
+        }
       }
     } catch (e) {}
 
