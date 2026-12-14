@@ -97,8 +97,8 @@
     }
     .crop-stage:active { cursor: grabbing; }
     .crop-stage img {
-      position: absolute; top: 50%; left: 50%;
-      transform-origin: center center;
+      position: absolute; top: 0; left: 0;
+      transform-origin: 0 0;
       max-width: none; pointer-events: none;
     }
   </style>
@@ -616,10 +616,12 @@ async function subscribeUserPush() {
 }
 
 /* ==================== KHUNG ZOOM & CANH CHỈNH AVATAR ==================== */
+const CROP_STAGE_SIZE = 240;
 let cropTargetPreviewId = '';
 let cropTargetHiddenId = '';
 let cropUploadMode = 'FORM'; // 'FORM' | 'DIRECT_PROFILE'
 let cropZoom = 1;
+let cropBaseScale = 1;
 let cropOffsetX = 0;
 let cropOffsetY = 0;
 let isDraggingCrop = false;
@@ -628,23 +630,41 @@ let dragStartY = 0;
 let cropModalRef = null;
 
 function openCropModalFromFile(event, previewId, hiddenId, mode = 'FORM', modalRef = null) {
-  const file = event.target.files && event.target.files[0];
+  const inputEl = event.target;
+  const file = inputEl.files && inputEl.files[0];
   if (!file) return;
   cropTargetPreviewId = previewId;
   cropTargetHiddenId = hiddenId;
   cropUploadMode = mode;
   cropModalRef = modalRef;
-  cropZoom = 1;
-  cropOffsetX = 0;
-  cropOffsetY = 0;
-  document.getElementById('cropZoomRange').value = 1;
 
   const reader = new FileReader();
   reader.onload = function(e) {
     const imgEl = document.getElementById('cropImageEl');
     imgEl.onload = function() {
+      const natW = imgEl.naturalWidth || 1;
+      const natH = imgEl.naturalHeight || 1;
+      // Cover toàn bộ vòng tròn 240x240 để không bị hở viền trắng khi vừa mở khung
+      cropBaseScale = Math.max(CROP_STAGE_SIZE / natW, CROP_STAGE_SIZE / natH);
+      cropZoom = 1;
+      // Căn giữa ảnh tuyệt đối trong khung 240x240
+      const dispW = natW * cropBaseScale * cropZoom;
+      const dispH = natH * cropBaseScale * cropZoom;
+      cropOffsetX = (CROP_STAGE_SIZE - dispW) / 2;
+      cropOffsetY = (CROP_STAGE_SIZE - dispH) / 2;
+
+      const slider = document.getElementById('cropZoomRange');
+      slider.min = '1';
+      slider.max = '3';
+      slider.step = '0.02';
+      slider.value = '1';
+
       updateCropTransform();
-      document.getElementById('avatarCropModal').style.display = 'flex';
+      const cropModal = document.getElementById('avatarCropModal');
+      cropModal.style.zIndex = '10050';
+      cropModal.style.display = 'flex';
+      // Reset giá trị input file để chọn lại cùng một ảnh vẫn kích hoạt onchange
+      inputEl.value = '';
     };
     imgEl.src = e.target.result;
   };
@@ -654,16 +674,45 @@ function openCropModalFromFile(event, previewId, hiddenId, mode = 'FORM', modalR
 function updateCropTransform() {
   const imgEl = document.getElementById('cropImageEl');
   if (!imgEl) return;
-  imgEl.style.transform = `translate(calc(-50% + ${cropOffsetX}px), calc(-50% + ${cropOffsetY}px)) scale(${cropZoom})`;
+  const totalScale = cropBaseScale * cropZoom;
+  imgEl.style.transform = `translate3d(${cropOffsetX}px, ${cropOffsetY}px, 0) scale(${totalScale})`;
 }
 
 function setCropZoom(val) {
-  cropZoom = Math.max(0.5, Math.min(3, parseFloat(val) || 1));
+  const nextZoom = Math.max(1, Math.min(3, parseFloat(val) || 1));
+  const imgEl = document.getElementById('cropImageEl');
+  if (imgEl && imgEl.naturalWidth) {
+    const natW = imgEl.naturalWidth;
+    const natH = imgEl.naturalHeight;
+    const oldScale = cropBaseScale * cropZoom;
+    const newScale = cropBaseScale * nextZoom;
+    const center = CROP_STAGE_SIZE / 2;
+    // Zoom giữ nguyên điểm nằm ngay tâm khung
+    const imgPtX = (center - cropOffsetX) / oldScale;
+    const imgPtY = (center - cropOffsetY) / oldScale;
+    cropOffsetX = center - imgPtX * newScale;
+    cropOffsetY = center - imgPtY * newScale;
+    clampCropOffsets(natW * newScale, natH * newScale);
+  }
+  cropZoom = nextZoom;
   updateCropTransform();
 }
 
+function clampCropOffsets(dispW, dispH) {
+  if (dispW >= CROP_STAGE_SIZE) {
+    cropOffsetX = Math.min(0, Math.max(CROP_STAGE_SIZE - dispW, cropOffsetX));
+  } else {
+    cropOffsetX = (CROP_STAGE_SIZE - dispW) / 2;
+  }
+  if (dispH >= CROP_STAGE_SIZE) {
+    cropOffsetY = Math.min(0, Math.max(CROP_STAGE_SIZE - dispH, cropOffsetY));
+  } else {
+    cropOffsetY = (CROP_STAGE_SIZE - dispH) / 2;
+  }
+}
+
 function adjustCropZoom(delta) {
-  const next = Math.max(0.5, Math.min(3, cropZoom + delta));
+  const next = Math.max(1, Math.min(3, cropZoom + delta));
   document.getElementById('cropZoomRange').value = next.toFixed(2);
   setCropZoom(next);
 }
@@ -685,6 +734,11 @@ function closeAvatarCropModal() {
     if (!isDraggingCrop) return;
     cropOffsetX = clientX - dragStartX;
     cropOffsetY = clientY - dragStartY;
+    const imgEl = document.getElementById('cropImageEl');
+    if (imgEl && imgEl.naturalWidth) {
+      const s = cropBaseScale * cropZoom;
+      clampCropOffsets(imgEl.naturalWidth * s, imgEl.naturalHeight * s);
+    }
     updateCropTransform();
   };
   const onUp = () => { isDraggingCrop = false; };
@@ -706,8 +760,7 @@ async function applyCroppedAvatar() {
   if (!imgEl || !imgEl.naturalWidth) return;
 
   const outSize = 400;
-  const stageSize = 240;
-  const ratio = outSize / stageSize;
+  const scaleToCanvas = outSize / CROP_STAGE_SIZE;
 
   const canvas = document.createElement('canvas');
   canvas.width = outSize;
@@ -718,14 +771,15 @@ async function applyCroppedAvatar() {
 
   const natW = imgEl.naturalWidth;
   const natH = imgEl.naturalHeight;
-  // Tính kích thước base fit của ảnh vào khung 240x240 tương tự CSS mặc định
-  const baseScale = Math.min(stageSize / natW, stageSize / natH);
-  const drawW = natW * baseScale * cropZoom * ratio;
-  const drawH = natH * baseScale * cropZoom * ratio;
-  const centerX = (outSize / 2) + (cropOffsetX * ratio);
-  const centerY = (outSize / 2) + (cropOffsetY * ratio);
+  const totalScale = cropBaseScale * cropZoom;
 
-  ctx.drawImage(imgEl, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
+  // Ánh xạ chính xác tọa độ từ khung 240x240 sang canvas 400x400
+  const drawX = cropOffsetX * scaleToCanvas;
+  const drawY = cropOffsetY * scaleToCanvas;
+  const drawW = natW * totalScale * scaleToCanvas;
+  const drawH = natH * totalScale * scaleToCanvas;
+
+  ctx.drawImage(imgEl, drawX, drawY, drawW, drawH);
   const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
 
   closeAvatarCropModal();
@@ -741,8 +795,8 @@ async function applyCroppedAvatar() {
       if (out.success) {
         currentUser.anhDaiDien = dataUrl;
         localStorage.setItem('scyc_member_user', JSON.stringify(currentUser));
-        showApp();
         cropModalRef?.remove();
+        showApp();
         alert('✅ Đã cập nhật ảnh đại diện!');
       } else alert(out.message);
     } catch (err) { alert(err.message); }
