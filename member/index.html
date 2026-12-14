@@ -87,6 +87,20 @@
     .choice-option { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 2px solid #e4e6eb; border-radius: 12px; margin-bottom: 8px; text-align: left; cursor: pointer; font-size: 14px; font-weight: 600; }
     .choice-option:has(input:checked) { border-color: #1967d2; background: #eff6ff; color: #1d4ed8; }
     .choice-option input { width: 18px; height: 18px; accent-color: #1967d2; }
+
+    /* Khung canh chỉnh & zoom ảnh đại diện */
+    .crop-stage {
+      width: 240px; height: 240px; margin: 10px auto;
+      border-radius: 50%; overflow: hidden; position: relative;
+      border: 3px solid #1967d2; background: #111827;
+      touch-action: none; cursor: grab; user-select: none;
+    }
+    .crop-stage:active { cursor: grabbing; }
+    .crop-stage img {
+      position: absolute; top: 50%; left: 50%;
+      transform-origin: center center;
+      max-width: none; pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -192,8 +206,8 @@
         <input type="date" id="srNgayThamGia" class="input-field">
       </div>
       <div class="form-group">
-        <label>Ảnh đại diện (Tải file ảnh từ máy)</label>
-        <input type="file" id="srAvatarFile" accept="image/*" class="input-field" style="padding:9px;" onchange="handleAvatarFileChange(event, 'srAvatarPreview', 'srAvatarData')">
+        <label>Ảnh đại diện (Tải & canh chỉnh khung zoom)</label>
+        <input type="file" id="srAvatarFile" accept="image/*" class="input-field" style="padding:9px;" onchange="openCropModalFromFile(event, 'srAvatarPreview', 'srAvatarData')">
         <input type="hidden" id="srAvatarData">
         <div id="srAvatarPreview" style="margin-top:8px; text-align:center;"></div>
       </div>
@@ -241,10 +255,7 @@
           <span>🔔</span> <span>Bật thông báo đẩy về điện thoại</span>
         </button>
 
-        <!-- THÔNG BÁO CÁ NHÂN MỚI NHẤT -->
         <div id="personalNotifWrap" style="display:none; margin-bottom:12px;"></div>
-
-        <!-- BẢNG TIN CHUNG -->
         <div id="bulletinWrap" style="display:none; margin-bottom:16px;"></div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#e4e6eb; padding:5px; border-radius:14px; margin-bottom:14px;">
@@ -367,6 +378,29 @@
     </div>
   </div>
 
+  <!-- MODAL KHUNG ZOOM & CANH CHỈNH AVATAR -->
+  <div id="avatarCropModal" class="modal" style="display:none" onclick="closeAvatarCropModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 6px; color:#1967d2;">✂️ Canh Chỉnh Ảnh Đại Diện</h3>
+      <div style="font-size:12px; color:#6b7280; margin-bottom:8px;">Kéo ảnh để canh vị trí & kéo thanh Zoom để phóng to/thu nhỏ</div>
+
+      <div class="crop-stage" id="cropStage">
+        <img id="cropImageEl" src="" alt="Crop">
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px; margin:12px 0;">
+        <button type="button" onclick="adjustCropZoom(-0.2)" style="width:36px; height:36px; border-radius:8px; border:1px solid #d1d5db; background:#f9fafb; font-weight:800; cursor:pointer;">-</button>
+        <input type="range" id="cropZoomRange" min="0.5" max="3" step="0.05" value="1" style="flex:1;" oninput="setCropZoom(this.value)">
+        <button type="button" onclick="adjustCropZoom(0.2)" style="width:36px; height:36px; border-radius:8px; border:1px solid #d1d5db; background:#f9fafb; font-weight:800; cursor:pointer;">+</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" onclick="closeAvatarCropModal()" style="flex:1; height:42px; background:#e5e7eb; color:#374151; border:0; border-radius:12px; font-weight:700; cursor:pointer;">Hủy</button>
+        <button type="button" onclick="applyCroppedAvatar()" style="flex:1.4; height:42px; background:#1967d2; color:#fff; border:0; border-radius:12px; font-weight:700; cursor:pointer;">✓ Dùng ảnh này</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL PHÓNG TO QR -->
   <div id="bigQRModal" class="modal" style="display:none" onclick="hideBigQR()">
     <div class="modal-box" onclick="event.stopPropagation()">
@@ -428,7 +462,7 @@
 
 <script>
 const API = 'https://diem-danh-api.remybakery89.workers.dev';
-const SW_CACHE_NAME = 'scyc-cache-v4';
+const SW_CACHE_NAME = 'scyc-cache-v5';
 let currentUser = null;
 let programs = [];
 let v5Mine = [];
@@ -476,7 +510,6 @@ function checkPushPermission() {
   }
   if (Notification.permission === 'granted') {
     btn.style.display = 'none';
-    // Âm thầm đảm bảo subscription của tài khoản hiện tại luôn được gắn đúng mã mới nhất
     silentEnsurePushSubscription();
   } else {
     btn.style.display = 'flex';
@@ -530,7 +563,7 @@ async function subscribeUserPush() {
     }
 
     if (Notification.permission === 'denied') {
-      throw new Error('Quyền thông báo đang bị CHẶN trên trình duyệt này.\n\nCách mở lại trên Android Chrome:\n1. Chạm vào biểu tượng ổ khóa / cài đặt cạnh thanh địa chỉ (remybakery89.github.io)\n2. Chọn Quyền (Permissions) → Thông báo (Notifications) → Cho phép (Allow)\n3. Tải lại trang và bấm lại nút này.');
+      throw new Error('Quyền thông báo đang bị CHẶN trên trình duyệt này.\n\nCách mở lại trên Android Chrome:\n1. Chạm vào biểu tượng ổ khóa / cài đặt cạnh thanh địa chỉ\n2. Chọn Quyền → Thông báo → Cho phép\n3. Tải lại trang và bấm lại nút này.');
     }
 
     let permission = Notification.permission;
@@ -539,7 +572,7 @@ async function subscribeUserPush() {
     }
 
     if (permission !== 'granted') {
-      throw new Error('Bạn chưa cấp quyền thông báo. Vui lòng chọn "Cho phép" khi trình duyệt hỏi quyền.');
+      throw new Error('Bạn chưa cấp quyền thông báo.');
     }
 
     if (!('serviceWorker' in navigator)) {
@@ -582,6 +615,147 @@ async function subscribeUserPush() {
   }
 }
 
+/* ==================== KHUNG ZOOM & CANH CHỈNH AVATAR ==================== */
+let cropTargetPreviewId = '';
+let cropTargetHiddenId = '';
+let cropUploadMode = 'FORM'; // 'FORM' | 'DIRECT_PROFILE'
+let cropZoom = 1;
+let cropOffsetX = 0;
+let cropOffsetY = 0;
+let isDraggingCrop = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let cropModalRef = null;
+
+function openCropModalFromFile(event, previewId, hiddenId, mode = 'FORM', modalRef = null) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  cropTargetPreviewId = previewId;
+  cropTargetHiddenId = hiddenId;
+  cropUploadMode = mode;
+  cropModalRef = modalRef;
+  cropZoom = 1;
+  cropOffsetX = 0;
+  cropOffsetY = 0;
+  document.getElementById('cropZoomRange').value = 1;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const imgEl = document.getElementById('cropImageEl');
+    imgEl.onload = function() {
+      updateCropTransform();
+      document.getElementById('avatarCropModal').style.display = 'flex';
+    };
+    imgEl.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateCropTransform() {
+  const imgEl = document.getElementById('cropImageEl');
+  if (!imgEl) return;
+  imgEl.style.transform = `translate(calc(-50% + ${cropOffsetX}px), calc(-50% + ${cropOffsetY}px)) scale(${cropZoom})`;
+}
+
+function setCropZoom(val) {
+  cropZoom = Math.max(0.5, Math.min(3, parseFloat(val) || 1));
+  updateCropTransform();
+}
+
+function adjustCropZoom(delta) {
+  const next = Math.max(0.5, Math.min(3, cropZoom + delta));
+  document.getElementById('cropZoomRange').value = next.toFixed(2);
+  setCropZoom(next);
+}
+
+function closeAvatarCropModal() {
+  document.getElementById('avatarCropModal').style.display = 'none';
+}
+
+(() => {
+  const stage = document.getElementById('cropStage');
+  if (!stage) return;
+
+  const onDown = (clientX, clientY) => {
+    isDraggingCrop = true;
+    dragStartX = clientX - cropOffsetX;
+    dragStartY = clientY - cropOffsetY;
+  };
+  const onMove = (clientX, clientY) => {
+    if (!isDraggingCrop) return;
+    cropOffsetX = clientX - dragStartX;
+    cropOffsetY = clientY - dragStartY;
+    updateCropTransform();
+  };
+  const onUp = () => { isDraggingCrop = false; };
+
+  stage.addEventListener('pointerdown', (e) => {
+    stage.setPointerCapture(e.pointerId);
+    onDown(e.clientX, e.clientY);
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!isDraggingCrop) return;
+    onMove(e.clientX, e.clientY);
+  });
+  stage.addEventListener('pointerup', onUp);
+  stage.addEventListener('pointercancel', onUp);
+})();
+
+async function applyCroppedAvatar() {
+  const imgEl = document.getElementById('cropImageEl');
+  if (!imgEl || !imgEl.naturalWidth) return;
+
+  const outSize = 400;
+  const stageSize = 240;
+  const ratio = outSize / stageSize;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = outSize;
+  canvas.height = outSize;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, outSize, outSize);
+
+  const natW = imgEl.naturalWidth;
+  const natH = imgEl.naturalHeight;
+  // Tính kích thước base fit của ảnh vào khung 240x240 tương tự CSS mặc định
+  const baseScale = Math.min(stageSize / natW, stageSize / natH);
+  const drawW = natW * baseScale * cropZoom * ratio;
+  const drawH = natH * baseScale * cropZoom * ratio;
+  const centerX = (outSize / 2) + (cropOffsetX * ratio);
+  const centerY = (outSize / 2) + (cropOffsetY * ratio);
+
+  ctx.drawImage(imgEl, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+  closeAvatarCropModal();
+
+  if (cropUploadMode === 'DIRECT_PROFILE' && currentUser) {
+    try {
+      const resp = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api: 'member_update_avatar', ma: currentUser.ma, anhDaiDien: dataUrl })
+      });
+      const out = await resp.json();
+      if (out.success) {
+        currentUser.anhDaiDien = dataUrl;
+        localStorage.setItem('scyc_member_user', JSON.stringify(currentUser));
+        showApp();
+        cropModalRef?.remove();
+        alert('✅ Đã cập nhật ảnh đại diện!');
+      } else alert(out.message);
+    } catch (err) { alert(err.message); }
+  } else {
+    if (cropTargetHiddenId) document.getElementById(cropTargetHiddenId).value = dataUrl;
+    if (cropTargetPreviewId) {
+      document.getElementById(cropTargetPreviewId).innerHTML =
+        `<img src="${dataUrl}" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid #1967d2;">`;
+    }
+  }
+}
+
+/* SPLASH & TRẠNG THÁI */
 function forceLogoutAndShowSplash(splashType, customText) {
   localStorage.removeItem('scyc_member_user');
   sessionStorage.removeItem('memberRegistrationToken');
@@ -630,7 +804,6 @@ async function verifyActiveSessionStatus() {
         return false;
       }
 
-      // Hiển thị các thông báo cá nhân (được chỉ định trưởng xe, đổi xe, duyệt nghỉ...)
       const pList = r.personalNotifications || [];
       const pWrap = document.getElementById('personalNotifWrap');
       if (pList.length && pWrap) {
@@ -699,7 +872,6 @@ window.addEventListener('load', async () => {
   }
 });
 
-// Tự động kiểm tra trạng thái mỗi 20 giây khi app đang mở để tự out ngay nếu Admin vừa duyệt tạm nghỉ / nghỉ luôn
 setInterval(() => {
   if (currentUser && navigator.onLine) {
     verifyActiveSessionStatus();
@@ -755,29 +927,6 @@ function toggleReligionField() {
 function syncGenderByBe() {
   const be = document.getElementById('srBe').value;
   document.getElementById('srGioiTinh').value = (be === 'Sop' || be === 'Alto') ? 'Nữ' : 'Nam';
-}
-
-function handleAvatarFileChange(event, previewId, hiddenId) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      const maxDim = 400;
-      let w = img.width, h = img.height;
-      if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
-      else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-      document.getElementById(hiddenId).value = dataUrl;
-      document.getElementById(previewId).innerHTML = `<img src="${dataUrl}" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid #1967d2;">`;
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
 }
 
 let lastGrantedCode = '';
@@ -881,8 +1030,8 @@ function openMyProfileCard() {
     <div class="modal-box" onclick="event.stopPropagation()">
       <div style="width:120px;height:120px;border-radius:50%;margin:0 auto 10px;background:#eaf2ff;color:#1967d2;font-size:38px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid #1967d2;">${avHtml}</div>
       <label style="display:inline-block;background:#eff6ff;color:#1d4ed8;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:10px;">
-        📷 Tải / Đổi ảnh đại diện
-        <input type="file" accept="image/*" style="display:none;" onchange="uploadMyNewAvatar(event, this.closest('.modal'))">
+        📷 Tải / Canh chỉnh ảnh đại diện
+        <input type="file" accept="image/*" style="display:none;" onchange="openCropModalFromFile(event, '', '', 'DIRECT_PROFILE', this.closest('.modal'))">
       </label>
       <div style="font-size:18px;font-weight:800;">${escapeHtml((currentUser.tenThanh ? currentUser.tenThanh + ' ' : '') + currentUser.hoTen)}</div>
       <div style="font-size:13px;color:#1967d2;font-weight:700;margin-bottom:12px;">${escapeHtml(currentUser.ma)} • Bè ${escapeHtml(currentUser.be)}</div>
@@ -897,43 +1046,6 @@ function openMyProfileCard() {
     </div>
   `;
   document.body.appendChild(modal);
-}
-
-function uploadMyNewAvatar(event, modalEl) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = async function() {
-      const canvas = document.createElement('canvas');
-      const maxDim = 400;
-      let w = img.width, h = img.height;
-      if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
-      else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-
-      try {
-        const resp = await fetch(API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ api: 'member_update_avatar', ma: currentUser.ma, anhDaiDien: dataUrl })
-        });
-        const out = await resp.json();
-        if (out.success) {
-          currentUser.anhDaiDien = dataUrl;
-          localStorage.setItem('scyc_member_user', JSON.stringify(currentUser));
-          showApp();
-          modalEl?.remove();
-          alert('✅ Đã cập nhật ảnh đại diện!');
-        } else alert(out.message);
-      } catch(err) { alert(err.message); }
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
 }
 
 let isForcePasswordChange = false;
