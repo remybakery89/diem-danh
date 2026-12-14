@@ -101,7 +101,40 @@
       transform-origin: 0 0;
       max-width: none; pointer-events: none;
     }
-  </style>
+      .support-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 76px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #1967d2;
+      color: #fff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(25, 103, 210, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      z-index: 950;
+    }
+    .support-action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      margin-top: 10px;
+      border: 0;
+      cursor: pointer;
+    }
+</style>
 </head>
 <body>
 
@@ -177,10 +210,7 @@
           <option value="Bass">Bass (Nam trầm)</option>
         </select>
       </div>
-      <div class="form-group">
-        <label>Giới tính (Tự động theo bè)</label>
-        <input type="text" id="srGioiTinh" class="input-field" readonly value="Nữ" style="background:#f9fafb;">
-      </div>
+      <input type="hidden" id="srGioiTinh" value="Nữ">
       <div class="form-group">
         <label>Số điện thoại</label>
         <input type="tel" id="srSdt" class="input-field" placeholder="09...">
@@ -201,10 +231,7 @@
         <label>Giáo xứ</label>
         <input type="text" id="srGiaoXu" class="input-field" placeholder="Tên giáo xứ">
       </div>
-      <div class="form-group">
-        <label>Ngày tham gia</label>
-        <input type="date" id="srNgayThamGia" class="input-field">
-      </div>
+      <input type="hidden" id="srNgayThamGia" value="">
       <div class="form-group">
         <label>Ảnh đại diện (Tải & canh chỉnh khung zoom)</label>
         <input type="file" id="srAvatarFile" accept="image/*" class="input-field" style="padding:9px;" onchange="openCropModalFromFile(event, 'srAvatarPreview', 'srAvatarData')">
@@ -375,6 +402,31 @@
       <div class="nav-item" onclick="switchTab('tabAbsence', this)"><span class="icon">🙋</span><span>Xin vắng</span></div>
       <div id="navCelebrations" class="nav-item" style="display:none;" onclick="switchTab('tabCelebrations', this)"><span class="icon">🎂</span><span>Sinh nhật</span></div>
       <div id="navLogistics" class="nav-item" style="display:none;" onclick="switchTab('tabLogistics', this)"><span class="icon">📞</span><span>Hậu cần</span></div>
+    </div>
+  </div>
+
+  <!-- NÚT HỖ TRỢ KỸ THUẬT NỔI -->
+  <button type="button" class="support-fab" title="Hỗ trợ kỹ thuật" onclick="openTechSupportModal()">🛠️
+  </button>
+
+  <!-- MODAL HỖ TRỢ KỸ THUẬT -->
+  <div id="techSupportModal" class="modal" style="display:none" onclick="closeTechSupportModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="font-size:40px; margin-bottom:6px;">🛠️</div>
+      <h3 style="margin:0 0 6px; color:#1967d2;">Hỗ Trợ Kỹ Thuật</h3>
+      <div style="font-size:13px; color:#6b7280; margin-bottom:12px;">
+        Liên hệ hỗ trợ nhanh qua điện thoại hoặc Zalo:<br>
+        <strong style="font-family:monospace; font-size:15px; color:#111827;">0825529878</strong>
+      </div>
+      <a href="tel:0825529878" class="support-action-btn" style="background:#166534; color:#fff;">
+        📞 Gọi điện thoại (0825529878)
+      </a>
+      <a href="https://zalo.me/0825529878" target="_blank" rel="noopener" class="support-action-btn" style="background:#0068ff; color:#fff;">
+        💬 Mở ứng dụng Zalo
+      </a>
+      <button type="button" class="support-action-btn" style="background:#e5e7eb; color:#374151;" onclick="closeTechSupportModal()">
+        Đóng
+      </button>
     </div>
   </div>
 
@@ -957,6 +1009,7 @@ function showLogin() {
 function openSelfRegisterScreen() {
   hideAllEntryScreens();
   document.getElementById('selfRegisterScreen').style.display = 'block';
+  document.getElementById('srNgayThamGia').value = getTodayLocalISO();
   toggleReligionField();
   syncGenderByBe();
 }
@@ -978,9 +1031,25 @@ function toggleReligionField() {
   }
 }
 
+function getTodayLocalISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 function syncGenderByBe() {
   const be = document.getElementById('srBe').value;
   document.getElementById('srGioiTinh').value = (be === 'Sop' || be === 'Alto') ? 'Nữ' : 'Nam';
+}
+
+function openTechSupportModal() {
+  document.getElementById('techSupportModal').style.display = 'flex';
+}
+
+function closeTechSupportModal() {
+  document.getElementById('techSupportModal').style.display = 'none';
 }
 
 let lastGrantedCode = '';
@@ -1005,7 +1074,7 @@ async function submitSelfRegister(e) {
     ngaySinh: document.getElementById('srNgaySinh').value.trim(),
     ngayBonMang: document.getElementById('srNgayBonMang').value.trim(),
     giaoXu: document.getElementById('srGiaoXu').value.trim(),
-    ngayThamGia: document.getElementById('srNgayThamGia').value,
+    ngayThamGia: document.getElementById('srNgayThamGia').value || getTodayLocalISO(),
     anhDaiDien: document.getElementById('srAvatarData').value
   };
 
@@ -1071,6 +1140,44 @@ async function refreshAll() {
   await loadPrograms();
 }
 
+function parseDateFlexible(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+    const p = s.substring(0, 10).split('-');
+    return new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
+  }
+  const parts = s.split(/[\/\-]/);
+  if (parts.length === 3 && parts[2].length === 4) {
+    return new Date(Date.UTC(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0])));
+  }
+  return null;
+}
+
+function formatCompanionDuration(ngayThamGia, thamNienNamFallback) {
+  const start = parseDateFlexible(ngayThamGia);
+  const nowISO = getTodayLocalISO();
+  const now = parseDateFlexible(nowISO);
+  if (!start || !now || isNaN(start.getTime()) || isNaN(now.getTime()) || now < start) {
+    const yrs = Number(thamNienNamFallback || 0);
+    return yrs > 0 ? `${yrs} năm` : 'mới tham gia';
+  }
+  const diffDays = Math.floor((now.getTime() - start.getTime()) / 86400000);
+  if (diffDays < 5) {
+    return 'mới tham gia';
+  }
+  if (diffDays < 30) {
+    const weeks = Math.max(1, Math.floor(diffDays / 7));
+    return `${weeks} tuần`;
+  }
+  const monthsDiff = (now.getUTCFullYear() - start.getUTCFullYear()) * 12 + (now.getUTCMonth() - start.getUTCMonth()) - (now.getUTCDate() < start.getUTCDate() ? 1 : 0);
+  if (monthsDiff < 12) {
+    return `${Math.max(1, monthsDiff)} tháng`;
+  }
+  const years = Math.floor(monthsDiff / 12);
+  return `${years} năm`;
+}
+
 function openMyProfileCard() {
   if (!currentUser) return;
   const modal = document.createElement('div');
@@ -1079,6 +1186,8 @@ function openMyProfileCard() {
   const avHtml = currentUser.anhDaiDien
     ? `<img src="${escapeHtml(currentUser.anhDaiDien)}" style="width:100%;height:100%;object-fit:cover;">`
     : escapeHtml(currentUser.hoTen.substring(0, 2).toUpperCase());
+
+  const companionText = formatCompanionDuration(currentUser.ngayThamGia, currentUser.thamNienNam);
 
   modal.innerHTML = `
     <div class="modal-box" onclick="event.stopPropagation()">
@@ -1092,7 +1201,8 @@ function openMyProfileCard() {
       <div style="text-align:left;background:#f9fafb;padding:12px;border-radius:12px;font-size:13px;line-height:1.7;margin-bottom:14px;">
         <div>⛪ Tôn giáo: <b>${escapeHtml(currentUser.tonGiao || (currentUser.tenThanh ? 'Công Giáo' : '—'))}</b></div>
         <div>🎨 Năng khiếu: <b>${escapeHtml(currentUser.nangKhieu || '—')}</b></div>
-        <div>⏳ Thâm niên: <b>${Number(currentUser.thamNienNam || 0)} năm</b> (Từ ${escapeHtml(currentUser.ngayThamGia || '—')})</div>
+        <div>🎂 Sinh nhật: <b>${escapeHtml(currentUser.ngaySinh || '—')}</b></div>
+        <div>⏳ Đã đồng hành cùng SCYC: <b>${escapeHtml(companionText)}</b></div>
         <div>🌿 Bổn mạng: <b>${escapeHtml(currentUser.ngayBonMang || '—')}</b></div>
         <div>📞 SĐT: <b>${escapeHtml(currentUser.sdt || '—')}</b></div>
       </div>
@@ -1386,7 +1496,7 @@ function openRegChoiceModal(encodedMaBuoi, encodedStatus) {
     const listDiem = rawDiem.split(',').map(s => s.trim()).filter(Boolean);
     document.getElementById('rcPickupOptions').innerHTML = listDiem.map((d, idx) => `
       <label class="choice-option">
-        <input type="checkbox" class="rc-pickup-chk" value="${escapeHtml(d)}" ${idx === 0 ? 'checked' : ''}>
+        <input type="radio" name="rcPickupSingle" class="rc-pickup-radio" value="${escapeHtml(d)}" ${idx === 0 ? 'checked' : ''}>
         <span>📍 ${escapeHtml(d)}</span>
       </label>
     `).join('');
@@ -1430,9 +1540,9 @@ async function confirmRegChoiceSubmit() {
     const selectedType = document.querySelector('input[name="rcTransportType"]:checked')?.value || 'XE CHUNG';
     phuongTien = selectedType;
     if (selectedType === 'XE CHUNG') {
-      const checkedPoints = Array.from(document.querySelectorAll('.rc-pickup-chk:checked')).map(el => el.value);
-      if (!checkedPoints.length) { alert('Vui lòng chọn ít nhất 1 điểm đón xe!'); return; }
-      diemDon = checkedPoints.join(', ');
+      const chosenPoint = document.querySelector('input[name="rcPickupSingle"]:checked')?.value || '';
+      if (!chosenPoint) { alert('Vui lòng chọn 1 điểm đón xe!'); return; }
+      diemDon = chosenPoint;
     } else diemDon = 'Tự túc phương tiện';
   }
 
