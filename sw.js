@@ -1,4 +1,5 @@
-const CACHE_NAME = 'scyc-cache-v3';
+const CACHE_NAME = 'scyc-cache-v4';
+const API_URL = 'https://diem-danh-api.remybakery89.workers.dev';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -14,37 +15,47 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let title = 'Thông báo SCYC';
-  let body = 'Bạn có thông báo mới từ hệ thống SCYC.';
-  let splashType = '';
-  let targetUrl = './member/index.html';
+  const handlePush = async () => {
+    let title = 'Thông báo SCYC';
+    let body = 'Bạn có thông báo mới từ Ban Điều Hành.';
+    let splashType = '';
+    let maCaVien = '';
 
-  if (event.data) {
     try {
-      const payload = event.data.json();
-      if (payload.title) title = payload.title;
-      if (payload.body) body = payload.body;
-      if (payload.splashType) splashType = payload.splashType;
-      if (payload.url) targetUrl = payload.url;
-    } catch (e) {
-      const txt = event.data.text();
-      if (txt) body = txt;
+      const cache = await caches.open(CACHE_NAME);
+      const cachedReq = await cache.match('/__scyc_active_member__');
+      if (cachedReq) {
+        maCaVien = (await cachedReq.text()).trim();
+      }
+    } catch (e) {}
+
+    try {
+      const q = maCaVien ? `?api=push_latest_payload&ma=${encodeURIComponent(maCaVien)}` : `?api=push_latest_payload`;
+      const resp = await fetch(API_URL + q, { cache: 'no-store' });
+      const data = await resp.json();
+      if (data && data.success) {
+        if (data.title) title = data.title;
+        if (data.body) body = data.body;
+        if (data.splashType) splashType = data.splashType;
+      }
+    } catch (e) {}
+
+    let targetUrl = './member/index.html';
+    if (splashType) {
+      targetUrl += `?splash=${encodeURIComponent(splashType)}`;
     }
-  }
 
-  if (splashType) {
-    const sep = targetUrl.includes('?') ? '&' : '?';
-    targetUrl = `${targetUrl}${sep}splash=${encodeURIComponent(splashType)}`;
-  }
-
-  event.waitUntil(
-    self.registration.showNotification(title, {
+    await self.registration.showNotification(title, {
       body: body,
       icon: './icons/icon-192.png',
       badge: './icons/icon-192.png',
+      tag: 'scyc-notif-' + Date.now(),
+      renotify: true,
       data: { url: targetUrl, splashType: splashType }
-    })
-  );
+    });
+  };
+
+  event.waitUntil(handlePush());
 });
 
 self.addEventListener('notificationclick', (event) => {
