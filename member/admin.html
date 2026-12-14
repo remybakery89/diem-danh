@@ -686,7 +686,7 @@ async function saveMemberForm(e) {
   finally { btn.disabled = false; btn.textContent = 'Lưu hồ sơ'; }
 }
 
-/* DANH SÁCH CA VIÊN ĐĂNG KÝ THEO XE (CHỈ ĐỊNH TRƯỞNG XE CHỈ LỌC THÀNH VIÊN TRONG XE ĐÓ) */
+/* DANH SÁCH CA VIÊN ĐĂNG KÝ THEO XE */
 let currentCarRosterData = null;
 
 function populateCarProgramSelect() {
@@ -724,11 +724,10 @@ function renderCarRosterAdmin() {
   </div>`;
 
   for (let carNum = 1; carNum <= numCars; carNum++) {
-    const listOnCar = passengers.filter(p => Number(p.so_xe_phan || 1) === carNum);
+    const listOnCar = passengers.filter(p => Number(p.so_xe_phan) === carNum || (!p.so_xe_phan && carNum === 1));
     const leaderCode = leaderMap[String(carNum)] || '';
     const leaderObj = listOnCar.find(p => p.ma_ca_vien === leaderCode);
 
-    // Chỉ lấy danh sách thành viên thuộc đúng xe carNum
     const candidateOptions = listOnCar.map(p =>
       `<option value="${escapeHtml(p.ma_ca_vien)}" ${p.ma_ca_vien === leaderCode ? 'selected' : ''}>${escapeHtml(p.ho_ten)} (${escapeHtml(p.ma_ca_vien)} • ${escapeHtml(p.be || '')})</option>`
     ).join('');
