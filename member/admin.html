@@ -171,7 +171,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
           <div>
             <h3 style="margin:0;">🚌 Danh Sách Đăng Ký Theo Xe</h3>
-            <div class="muted">Chỉ định trưởng xe, đổi xe cho ca viên và gửi thông báo tự động.</div>
+            <div class="muted">Chỉ định trưởng xe (chỉ trong thành viên xe đó), đổi xe và gửi thông báo tự động.</div>
           </div>
           <div style="display:flex; gap:8px; width:auto;">
             <button class="primary action-btn" onclick="printCarRoster()">🖨️ In danh sách theo xe</button>
@@ -412,7 +412,6 @@ function switchAdminTab(tabId, btn) {
   if (tabId === 'tabBulletinAdmin') loadAdminBulletins();
 }
 
-/* POPUP AVATAR TRONG QUẢN LÝ CA VIÊN (CHỈ THÊM MỤC ĐÃ THAM GIA, GIỮ NGUYÊN CÁC THÔNG TIN HIỆN TẠI) */
 function viewAdminMemberCard(ma) {
   const m = allMembersMaster.find(x => x.ma === ma) || attendanceMembers.find(x => x.ma === ma);
   if (!m) return;
@@ -432,7 +431,7 @@ function viewAdminMemberCard(ma) {
     <div style="background:#fff;border-radius:20px;padding:24px;max-width:360px;width:100%;text-align:center;max-height:90vh;overflow-y:auto;" onclick="event.stopPropagation()">
       <div style="width:120px;height:120px;border-radius:50%;margin:0 auto 12px;background:#eaf2ff;color:#1967d2;font-size:38px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid #1967d2;">${avHtml}</div>
       <div style="font-size:19px;font-weight:800;">${escapeHtml((m.tenThanh ? m.tenThanh + ' ' : '') + m.hoTen)}</div>
-      <div style="font-size:13px;color:#1967d2;font-weight:700;margin-bottom:12px;">${escapeHtml(m.ma)} • Bè ${escapeHtml(m.be || '')}</div>
+      <div style="font-size:13px;color:#1967d2;font-weight:700;margin-bottom:12px;">${escapeHtml(m.displayCode || m.ma)} • Bè ${escapeHtml(m.be || '')}</div>
       <div style="text-align:left;background:#f8fafc;padding:12px;border-radius:12px;font-size:13px;line-height:1.7;margin-bottom:12px;">
         <div>📞 SĐT: <b>${escapeHtml(m.sdt || 'Chưa có')}</b></div>
         <div>🎨 Năng khiếu: <b>${escapeHtml(m.nangKhieu || '—')}</b></div>
@@ -611,7 +610,7 @@ function renderMembersTable() {
     const avatarHtml = m.anhDaiDien ? `<img src="${escapeHtml(m.anhDaiDien)}" class="avatar-mini">` : `<span class="avatar-mini">${escapeHtml(m.hoTen.substring(0, 2).toUpperCase())}</span>`;
 
     return `<tr>
-      <td style="cursor:pointer;" onclick="viewAdminMemberCard('${m.ma}')"><div style="display:flex; align-items:center; gap:8px;">${avatarHtml}<div><div style="font-weight:700; color:#1967d2;">${escapeHtml((m.tenThanh ? m.tenThanh + ' ' : '') + m.hoTen)}</div><div class="muted" style="font-family:monospace; font-size:11px;">${m.ma}</div></div></div></td>
+      <td style="cursor:pointer;" onclick="viewAdminMemberCard('${m.ma}')"><div style="display:flex; align-items:center; gap:8px;">${avatarHtml}<div><div style="font-weight:700; color:#1967d2;">${escapeHtml((m.tenThanh ? m.tenThanh + ' ' : '') + m.hoTen)}</div><div class="muted" style="font-family:monospace; font-size:11px;">${escapeHtml(m.displayCode || m.ma)}</div></div></div></td>
       <td><b>${escapeHtml(m.be)}</b><div class="muted">${escapeHtml(m.nangKhieu || '—')}</div></td>
       <td>${escapeHtml(m.sdt || '—')}</td>
       <td>${stBadge}</td>
@@ -687,7 +686,7 @@ async function saveMemberForm(e) {
   finally { btn.disabled = false; btn.textContent = 'Lưu hồ sơ'; }
 }
 
-/* DANH SÁCH CA VIÊN ĐĂNG KÝ THEO XE, IN, CHỈ ĐỊNH TRƯỞNG XE, ĐỔI XE & GỬI THÔNG BÁO */
+/* DANH SÁCH CA VIÊN ĐĂNG KÝ THEO XE (CHỈ ĐỊNH TRƯỞNG XE CHỈ LỌC THÀNH VIÊN TRONG XE ĐÓ) */
 let currentCarRosterData = null;
 
 function populateCarProgramSelect() {
@@ -727,9 +726,10 @@ function renderCarRosterAdmin() {
   for (let carNum = 1; carNum <= numCars; carNum++) {
     const listOnCar = passengers.filter(p => Number(p.so_xe_phan || 1) === carNum);
     const leaderCode = leaderMap[String(carNum)] || '';
-    const leaderObj = passengers.find(p => p.ma_ca_vien === leaderCode);
+    const leaderObj = listOnCar.find(p => p.ma_ca_vien === leaderCode);
 
-    const candidateOptions = passengers.map(p =>
+    // Chỉ lấy danh sách thành viên thuộc đúng xe carNum
+    const candidateOptions = listOnCar.map(p =>
       `<option value="${escapeHtml(p.ma_ca_vien)}" ${p.ma_ca_vien === leaderCode ? 'selected' : ''}>${escapeHtml(p.ho_ten)} (${escapeHtml(p.ma_ca_vien)} • ${escapeHtml(p.be || '')})</option>`
     ).join('');
 
@@ -794,7 +794,7 @@ function renderCarRosterAdmin() {
 async function assignLeaderForCar(carNum) {
   const sel = document.getElementById(`leaderSelect_${carNum}`);
   const ma = sel ? sel.value : '';
-  if (!ma) return alert('Vui lòng chọn ca viên để chỉ định làm trưởng xe.');
+  if (!ma) return alert('Vui lòng chọn ca viên trong xe này để chỉ định làm trưởng xe.');
   const maBuoi = document.getElementById('carProgramSelect').value;
   const r = await jsonp({ api: 'admin_assign_car_leader', password: adminPassword, maBuoi, soXe: carNum, ma });
   if (!r.success) return alert(r.message);
@@ -810,9 +810,7 @@ async function movePassengerToCar(ma, xeMoi) {
   await loadCarRosterAdmin();
 }
 
-function printCarRoster() {
-  window.print();
-}
+function printCarRoster() { window.print(); }
 
 /* DUYỆT XIN VẮNG */
 async function loadAbsenceRequestsAdmin() {
