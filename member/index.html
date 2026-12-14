@@ -20,7 +20,6 @@
     .wrap { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; position: relative; }
     #offlineBar { display: none; background: #f59e0b; color: #fff; font-weight: bold; font-size: 13px; text-align: center; padding: 8px; position: sticky; top: 0; z-index: 100; }
 
-    /* SPLASH SCREEN KHI ĐƯỢC DUYỆT TẠM NGHỈ / NGHỈ LUÔN */
     .splash-screen {
       position: fixed; inset: 0; z-index: 9999;
       background: linear-gradient(160deg, #1e3a8a 0%, #1967d2 100%);
@@ -95,7 +94,7 @@
 <div class="wrap">
   <div id="offlineBar">⚠️ Mất kết nối mạng - Đang xem Offline</div>
 
-  <!-- SPLASH SCREEN KHI ĐƯỢC DUYỆT TẠM NGHỈ / NGHỈ LUÔN -->
+  <!-- SPLASH SCREEN -->
   <div id="statusSplashScreen" class="splash-screen" style="display:none;">
     <div class="splash-card">
       <div class="splash-icon" id="splashIcon">🌿</div>
@@ -242,6 +241,10 @@
           <span>🔔</span> <span>Bật thông báo đẩy về điện thoại</span>
         </button>
 
+        <!-- THÔNG BÁO CÁ NHÂN MỚI NHẤT -->
+        <div id="personalNotifWrap" style="display:none; margin-bottom:12px;"></div>
+
+        <!-- BẢNG TIN CHUNG -->
         <div id="bulletinWrap" style="display:none; margin-bottom:16px;"></div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#e4e6eb; padding:5px; border-radius:14px; margin-bottom:14px;">
@@ -282,7 +285,7 @@
         </div>
       </div>
 
-      <!-- TAB 3: LỊCH SỬ (CHỈ MỤC ĐÃ THAM GIA - ĐÃ ĐĂNG KÝ & ĐIỂM DANH) -->
+      <!-- TAB 3: LỊCH SỬ -->
       <div id="tabHistory" class="tab-pane">
         <div style="font-weight:800; font-size:15px; color:#166534; margin-bottom:10px;">✅ Lịch sử đã tham gia (Đã đăng ký & Điểm danh)</div>
         <div id="myParticipationHistory">
@@ -425,6 +428,7 @@
 
 <script>
 const API = 'https://diem-danh-api.remybakery89.workers.dev';
+const SW_CACHE_NAME = 'scyc-cache-v4';
 let currentUser = null;
 let programs = [];
 let v5Mine = [];
@@ -450,14 +454,62 @@ function jsonp(params) {
 
 const VAPID_PUBLIC_KEY = 'BASQVHD9qn5QtEhPqyDHSyAZkP7f6Agp-m5soluQyittR-zFg0VMkhnU8rFtAU3FjIb3FRrgUxJfNdskYsoDRlw';
 
+async function syncActiveMemberToServiceWorker(ma) {
+  try {
+    if ('caches' in window) {
+      const cache = await caches.open(SW_CACHE_NAME);
+      if (ma) {
+        await cache.put('/__scyc_active_member__', new Response(String(ma).toUpperCase()));
+      } else {
+        await cache.delete('/__scyc_active_member__');
+      }
+    }
+  } catch (e) {}
+}
+
 function checkPushPermission() {
   const btn = document.getElementById('btnEnablePush');
   if (!btn) return;
-  if (!('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission === 'granted') {
+  if (!('serviceWorker' in navigator) || !('Notification' in window)) {
     btn.style.display = 'none';
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    btn.style.display = 'none';
+    // Âm thầm đảm bảo subscription của tài khoản hiện tại luôn được gắn đúng mã mới nhất
+    silentEnsurePushSubscription();
   } else {
     btn.style.display = 'flex';
   }
+}
+
+async function silentEnsurePushSubscription() {
+  try {
+    if (!currentUser || !currentUser.ma) return;
+    let reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) reg = await navigator.serviceWorker.register('../sw.js', { scope: '../' });
+    await navigator.serviceWorker.ready;
+    if (!reg.pushManager) return;
+
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+    }
+    if (sub) {
+      await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          api: 'push_subscribe',
+          ma: currentUser.ma,
+          subscription: JSON.parse(JSON.stringify(sub))
+        })
+      });
+    }
+  } catch (e) {}
 }
 
 function urlBase64ToUint8Array(base64String) {
@@ -473,17 +525,26 @@ async function subscribeUserPush() {
   const btn = document.getElementById('btnEnablePush');
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang khởi tạo...'; }
   try {
-    if (!('serviceWorker' in navigator)) throw new Error('Thiết bị chưa hỗ trợ Service Worker.');
-    let permission = Notification.permission;
-    if (permission !== 'granted') {
-      permission = await new Promise((resolve) => {
-        try {
-          const p = Notification.requestPermission((res) => resolve(res));
-          if (p && p.then) p.then(resolve);
-        } catch (e) { resolve(Notification.permission); }
-      });
+    if (!('Notification' in window)) {
+      throw new Error('Trình duyệt này chưa hỗ trợ thông báo đẩy (Hãy thêm trang vào Màn hình chính).');
     }
-    if (permission !== 'granted') throw new Error('Bạn chưa cấp quyền thông báo.');
+
+    if (Notification.permission === 'denied') {
+      throw new Error('Quyền thông báo đang bị CHẶN trên trình duyệt này.\n\nCách mở lại trên Android Chrome:\n1. Chạm vào biểu tượng ổ khóa / cài đặt cạnh thanh địa chỉ (remybakery89.github.io)\n2. Chọn Quyền (Permissions) → Thông báo (Notifications) → Cho phép (Allow)\n3. Tải lại trang và bấm lại nút này.');
+    }
+
+    let permission = Notification.permission;
+    if (permission === 'default') {
+      permission = await Notification.requestPermission();
+    }
+
+    if (permission !== 'granted') {
+      throw new Error('Bạn chưa cấp quyền thông báo. Vui lòng chọn "Cho phép" khi trình duyệt hỏi quyền.');
+    }
+
+    if (!('serviceWorker' in navigator)) {
+      throw new Error('Thiết bị chưa hỗ trợ Service Worker.');
+    }
 
     let reg = await navigator.serviceWorker.getRegistration();
     if (!reg) reg = await navigator.serviceWorker.register('../sw.js', { scope: '../' });
@@ -524,6 +585,7 @@ async function subscribeUserPush() {
 function forceLogoutAndShowSplash(splashType, customText) {
   localStorage.removeItem('scyc_member_user');
   sessionStorage.removeItem('memberRegistrationToken');
+  syncActiveMemberToServiceWorker('');
   currentUser = null;
   hideAllEntryScreens();
 
@@ -546,6 +608,9 @@ function forceLogoutAndShowSplash(splashType, customText) {
 
 function dismissSplashToLogin() {
   document.getElementById('statusSplashScreen').style.display = 'none';
+  if (location.search.includes('splash=')) {
+    history.replaceState({}, '', location.pathname);
+  }
   showLogin();
 }
 
@@ -565,10 +630,33 @@ async function verifyActiveSessionStatus() {
         return false;
       }
 
-      // Hiển thị thông báo cá nhân mới (ví dụ được chỉ định trưởng xe hoặc đổi xe)
-      const unread = (r.personalNotifications || []).filter(n => Number(n.da_doc || 0) === 0 && !n.loai_splash);
+      // Hiển thị các thông báo cá nhân (được chỉ định trưởng xe, đổi xe, duyệt nghỉ...)
+      const pList = r.personalNotifications || [];
+      const pWrap = document.getElementById('personalNotifWrap');
+      if (pList.length && pWrap) {
+        pWrap.style.display = 'block';
+        pWrap.innerHTML = pList.slice(0, 3).map(n => `
+          <div style="background:#eff6ff; border-left:4px solid #1967d2; border-radius:12px; padding:11px 13px; margin-bottom:8px;">
+            <div style="font-weight:700; font-size:13.5px; color:#1e3a8a;">${escapeHtml(n.tieu_de)}</div>
+            <div style="font-size:12.5px; color:#1f2937; margin-top:4px; line-height:1.45;">${escapeHtml(n.noi_dung)}</div>
+            <div style="font-size:11px; color:#6b7280; margin-top:4px;">${escapeHtml(n.ngay_tao || '')}</div>
+          </div>
+        `).join('');
+      }
+
+      const unread = pList.filter(n => Number(n.da_doc || 0) === 0 && !n.loai_splash);
       for (const n of unread) {
-        alert(`🔔 ${n.tieu_de}\n\n${n.noi_dung}`);
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg) {
+              await reg.showNotification(n.tieu_de, {
+                body: n.noi_dung,
+                icon: '../icons/icon-192.png'
+              });
+            }
+          } catch (e) {}
+        }
         await jsonp({ api: 'member_mark_notif_read', id: n.id });
       }
     }
@@ -594,6 +682,7 @@ window.addEventListener('load', async () => {
   if (cachedUser) {
     try {
       currentUser = JSON.parse(cachedUser);
+      await syncActiveMemberToServiceWorker(currentUser.ma);
       showApp();
       if (currentUser.mustChangePassword) openChangePassModal(true);
       const stillActive = await verifyActiveSessionStatus();
@@ -609,6 +698,13 @@ window.addEventListener('load', async () => {
     }
   }
 });
+
+// Tự động kiểm tra trạng thái mỗi 20 giây khi app đang mở để tự out ngay nếu Admin vừa duyệt tạm nghỉ / nghỉ luôn
+setInterval(() => {
+  if (currentUser && navigator.onLine) {
+    verifyActiveSessionStatus();
+  }
+}, 20000);
 
 function setupMonthLabels() {
   const now = new Date();
@@ -922,8 +1018,10 @@ async function handleLogin() {
     currentUser.mustChangePassword = !!res.mustChangePassword;
     localStorage.setItem('scyc_member_user', JSON.stringify(currentUser));
     sessionStorage.setItem('memberRegistrationToken', currentUser.ma);
+    await syncActiveMemberToServiceWorker(currentUser.ma);
     showApp();
     if (currentUser.mustChangePassword) openChangePassModal(true);
+    await verifyActiveSessionStatus();
   } catch (err) { errBox.textContent = err.message || 'Lỗi kết nối.'; }
   finally { btn.disabled = false; btn.textContent = 'ĐĂNG NHẬP'; }
 }
@@ -932,6 +1030,7 @@ function handleLogout() {
   if (confirm('Bạn có chắc muốn đăng xuất?')) {
     localStorage.removeItem('scyc_member_user');
     sessionStorage.removeItem('memberRegistrationToken');
+    syncActiveMemberToServiceWorker('');
     currentUser = null;
     showLogin();
   }
@@ -1012,7 +1111,7 @@ async function onMemberSessionScanSuccess(decodedText) {
   isProcessingSessionScan = false;
 }
 
-/* ĐĂNG KÝ CHƯƠNG TRÌNH (HIỂN THỊ ĐIỂM ĐÓN ĐÃ CHỌN, KHÔNG HIỂN THỊ LẠI TẤT CẢ ĐIỂM ĐÓN) */
+/* ĐĂNG KÝ CHƯƠNG TRÌNH */
 function findMine(maBuoi) {
   return v5Mine.find(item => String(item.maBuoi || '') === String(maBuoi || '')) || null;
 }
@@ -1193,7 +1292,7 @@ async function confirmRegChoiceSubmit() {
   finally { if (btn) { btn.disabled = false; btn.textContent = 'Xác nhận gửi'; } }
 }
 
-/* LỊCH SỬ (CHỈ MỤC ĐÃ THAM GIA - ĐÃ ĐĂNG KÝ & ĐIỂM DANH) */
+/* LỊCH SỬ */
 async function loadMyRegistrations() {
   const partBox = document.getElementById('myParticipationHistory');
   try {
@@ -1281,7 +1380,7 @@ async function loadMyAbsences() {
   } catch(e) {}
 }
 
-/* SINH NHẬT & BỔN MẠNG (CHỈ THÁNG NÀY & THÁNG TỚI, BỎ CẢ NĂM) */
+/* SINH NHẬT & BỔN MẠNG */
 let rawCelebrations = [], currentFilteredCelebrations = [];
 function formatDayMonthOnly(raw) {
   const s = String(raw || '').trim();
