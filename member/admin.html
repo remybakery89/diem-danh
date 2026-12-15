@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bàn Quản Trị - SCYC</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
     :root { --primary: #1967d2; --bg: #f3f4f6; --text: #111827; --card: #ffffff; --border: #e5e7eb; }
     * { box-sizing: border-box; }
@@ -19,7 +18,6 @@
     .login-icon { font-size: 48px; margin-bottom: 6px; }
     .admin-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
 
-    /* Các mục chuyển thành các nút rõ ràng trên màn hình, không dùng thanh trượt */
     .nav-buttons-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -47,6 +45,7 @@
     }
 
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .full { grid-column: 1/-1; }
     label { display: block; font-weight: 650; margin-bottom: 4px; font-size: 14px; }
     input, select, textarea, button { width: 100%; min-height: 44px; border-radius: 10px; font: inherit; }
@@ -73,16 +72,16 @@
     .present { background: #dcfce7; color: #166534; }
     .permit { background: #fef3c7; color: #b45309; }
     .danger-badge { background: #fee2e2; color: #991b1b; }
-    .action-btn { min-height: 32px; padding: 0 10px; border-radius: 6px; font-size: 12px; font-weight: bold; width: auto; }
+    .pending-badge { background: #dbeafe; color: #1d4ed8; }
+    .action-btn { min-height: 34px; padding: 0 11px; border-radius: 8px; font-size: 12px; font-weight: bold; width: auto; }
     .avatar-mini { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #eaf2ff; color: #1967d2; font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .program-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; flex-wrap: wrap; }
     .program-item h4 { margin: 0 0 4px; }
     .car-box { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; background: #fafafa; }
 
-    /* Modal tổng quan chương trình */
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 14px; }
     .modal-panel { background: #fff; border-radius: 18px; padding: 20px; max-width: 960px; width: 100%; max-height: 90vh; overflow-y: auto; }
-    .overview-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .overview-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 12px; }
     .overview-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
     .overview-box b { display: block; font-size: 20px; }
 
@@ -92,11 +91,15 @@
       #carRosterPrintArea { position: absolute; left: 0; top: 0; width: 100%; }
       .no-print { display: none !important; }
     }
-    @media(max-width: 700px) {
-      .grid { grid-template-columns: 1fr; }
+    @media(max-width: 760px) {
+      .grid, .grid-4 { grid-template-columns: 1fr 1fr; }
       .nav-buttons-grid { grid-template-columns: 1fr 1fr; }
     }
+    @media(max-width: 480px) {
+      .grid, .grid-4 { grid-template-columns: 1fr; }
+    }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
@@ -122,10 +125,11 @@
       </div>
     </div>
 
-    <!-- CÁC NÚT CHUYỂN MỤC TRÊN MÀN HÌNH (KHÔNG DÙNG THANH TRƯỢT, ẨN XUẤT MÃ QR THẺ) -->
+    <!-- CÁC NÚT CHUYỂN MỤC TRÊN MÀN HÌNH -->
     <div class="nav-buttons-grid">
       <button type="button" class="nav-action-btn active" onclick="switchAdminTab('tabAttendance', this)">📊 Điểm Danh & Chuyên Cần</button>
       <button type="button" class="nav-action-btn" onclick="switchAdminTab('tabMembers', this)">👥 Quản Lý Ca Viên</button>
+      <button type="button" class="nav-action-btn" onclick="switchAdminTab('tabNewMembers', this)">🆕 Duyệt Ca Viên Mới</button>
       <button type="button" class="nav-action-btn" onclick="switchAdminTab('tabCars', this)">🚌 Danh Sách Theo Xe</button>
       <button type="button" class="nav-action-btn" onclick="switchAdminTab('tabAbsenceRequests', this)">🙋 Duyệt Xin Vắng</button>
       <button type="button" class="nav-action-btn" onclick="switchAdminTab('tabPrograms', this)">📅 Quản Lý Chương Trình</button>
@@ -171,11 +175,12 @@
       </div>
     </div>
 
-    <!-- TAB 2: QUẢN LÝ CA VIÊN -->
+    <!-- TAB 2: QUẢN LÝ CA VIÊN (THÊM LỌC BÈ, THÂM NIÊN, GIỚI TÍNH, TÔN GIÁO) -->
     <div id="tabMembers" class="tab-content hidden">
-      <div class="stats" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="stats" style="grid-template-columns: repeat(5, 1fr);">
         <div class="stat"><div class="stat-number" id="memTotalAll">0</div><div class="stat-label">Tổng hồ sơ</div></div>
         <div class="stat"><div class="stat-number" style="color:#166534;" id="memTotalActive">0</div><div class="stat-label">Đang hoạt động</div></div>
+        <div class="stat"><div class="stat-number" style="color:#1d4ed8;" id="memTotalPending">0</div><div class="stat-label">Chờ duyệt</div></div>
         <div class="stat"><div class="stat-number" style="color:#d97706;" id="memTotalPaused">0</div><div class="stat-label">Tạm nghỉ</div></div>
         <div class="stat"><div class="stat-number" style="color:#dc2626;" id="memTotalQuit">0</div><div class="stat-label">Nghỉ luôn</div></div>
       </div>
@@ -185,51 +190,111 @@
           <h3 style="margin:0;">Danh sách Ca Viên</h3>
           <button class="primary action-btn" onclick="openMemberFormModal(null)">➕ Thêm Ca Viên Mới</button>
         </div>
-        <div class="grid" style="margin-bottom:12px;">
+
+        <div class="grid" style="margin-bottom:10px;">
           <input type="text" id="memSearch" placeholder="🔎 Tìm tên, mã, SĐT, năng khiếu..." oninput="renderMembersTable()">
           <select id="memStatusFilter" onchange="renderMembersTable()">
             <option value="ALL">Tất cả chế độ</option>
             <option value="Đang hoạt động" selected>🟢 Đang hoạt động</option>
+            <option value="Chờ duyệt">🔵 Chờ duyệt</option>
             <option value="Tạm nghỉ">🟡 Tạm nghỉ</option>
             <option value="Nghỉ luôn">🔴 Nghỉ luôn</option>
           </select>
         </div>
+
+        <div class="grid-4" style="margin-bottom:12px;">
+          <select id="memBeFilter" onchange="renderMembersTable()">
+            <option value="ALL">Tất cả bè</option>
+            <option value="Sop">Bè Sop</option>
+            <option value="Alto">Bè Alto</option>
+            <option value="Tenor">Bè Tenor</option>
+            <option value="Bass">Bè Bass</option>
+          </select>
+
+          <select id="memSeniorityFilter" onchange="renderMembersTable()">
+            <option value="ALL">Tất cả thâm niên</option>
+            <option value="LT_1">Dưới 1 năm</option>
+            <option value="1_PLUS">Từ 1 năm trở lên</option>
+            <option value="2_PLUS">Từ 2 năm trở lên</option>
+            <option value="3_PLUS">Từ 3 năm trở lên</option>
+          </select>
+
+          <select id="memGenderFilter" onchange="renderMembersTable()">
+            <option value="ALL">Tất cả giới tính</option>
+            <option value="Nữ">Nữ</option>
+            <option value="Nam">Nam</option>
+          </select>
+
+          <select id="memReligionFilter" onchange="renderMembersTable()">
+            <option value="ALL">Tất cả tôn giáo</option>
+          </select>
+        </div>
+
         <div class="table-wrap" id="membersTableWrap"><div class="muted" style="text-align:center; padding:20px;">Đang tải...</div></div>
       </div>
     </div>
 
-    <!-- TAB 3: DANH SÁCH CA VIÊN ĐĂNG KÝ THEO XE (CHỈ SỰ KIỆN / LƯU DIỄN) -->
+    <!-- TAB 3: DUYỆT ĐĂNG KÝ CA VIÊN MỚI -->
+    <div id="tabNewMembers" class="tab-content hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;">🆕 Duyệt Đăng Ký Ca Viên Mới</h3>
+            <div class="muted">Ca viên mới đăng ký qua ứng dụng phải được Admin phê duyệt mới có thể đăng nhập.</div>
+          </div>
+          <button type="button" class="secondary action-btn" onclick="loadNewMemberRequests()">🔄 Làm mới</button>
+        </div>
+        <div id="newMembersRequestsWrap"><div class="muted">Đang tải danh sách đăng ký mới...</div></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: DANH SÁCH CA VIÊN ĐĂNG KÝ THEO XE (THÊM LỌC ĐIỂM ĐÓN & XUẤT EXCEL) -->
     <div id="tabCars" class="tab-content hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
           <div>
             <h3 style="margin:0;">🚌 Danh Sách Đăng Ký Theo Xe (Sự kiện / Lưu diễn)</h3>
-            <div class="muted">Chỉ định trưởng xe (chỉ trong thành viên xe đó), đổi xe và gửi thông báo tự động.</div>
+            <div class="muted">Chỉ định trưởng xe (chỉ trong thành viên xe đó), đổi xe, lọc theo điểm đón và xuất Excel.</div>
           </div>
-          <div style="display:flex; gap:8px; width:auto;">
+          <div style="display:flex; gap:8px; width:auto; flex-wrap:wrap;">
+            <button class="success action-btn" onclick="exportCarRosterExcel()">📥 Xuất Excel theo xe</button>
             <button class="primary action-btn" onclick="printCarRoster()">🖨️ In danh sách theo xe</button>
             <button class="secondary action-btn" onclick="loadCarRosterAdmin()">🔄 Làm mới</button>
           </div>
         </div>
 
-        <div class="form-group">
-          <label>Chọn sự kiện / lưu diễn</label>
-          <select id="carProgramSelect" onchange="loadCarRosterAdmin()"></select>
+        <div class="grid" style="margin-bottom:12px;">
+          <div>
+            <label>Chọn sự kiện / lưu diễn</label>
+            <select id="carProgramSelect" onchange="loadCarRosterAdmin()"></select>
+          </div>
+          <div>
+            <label>Lọc danh sách theo điểm đón</label>
+            <select id="carPickupFilter" onchange="renderCarRosterAdmin()">
+              <option value="ALL">Tất cả điểm đón</option>
+            </select>
+          </div>
         </div>
 
         <div id="carRosterPrintArea"></div>
       </div>
     </div>
 
-    <!-- TAB 4: DUYỆT XIN VẮNG -->
+    <!-- TAB 5: DUYỆT XIN VẮNG (THÊM NÚT XÓA TẤT CẢ) -->
     <div id="tabAbsenceRequests" class="tab-content hidden">
       <div class="card">
-        <h3>🙋 Danh Sách Yêu Cầu Xin Vắng (Nghỉ tập hát / Tạm nghỉ / Nghỉ luôn)</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <h3 style="margin:0;">🙋 Danh Sách Yêu Cầu Xin Vắng</h3>
+          <div style="display:flex; gap:8px; width:auto;">
+            <button type="button" class="danger action-btn" onclick="clearAllAbsenceRequests()">🗑️ Xóa tất cả thông báo xin duyệt nghỉ</button>
+            <button type="button" class="secondary action-btn" onclick="loadAbsenceRequestsAdmin()">🔄 Làm mới</button>
+          </div>
+        </div>
         <div id="absenceRequestsWrap"><div class="muted">Đang tải yêu cầu...</div></div>
       </div>
     </div>
 
-    <!-- TAB 5: QUẢN LÝ CHƯƠNG TRÌNH -->
+    <!-- TAB 6: QUẢN LÝ CHƯƠNG TRÌNH -->
     <div id="tabPrograms" class="tab-content hidden">
       <div class="card">
         <h3>Các chương trình hiện có</h3>
@@ -283,7 +348,7 @@
       </div>
     </div>
 
-    <!-- TAB 6: ĐĂNG THÔNG BÁO -->
+    <!-- TAB 7: ĐĂNG THÔNG BÁO -->
     <div id="tabBulletinAdmin" class="tab-content hidden">
       <div class="card">
         <h3>📢 Đăng thông báo</h3>
@@ -305,15 +370,18 @@
   </div>
 </div>
 
-<!-- MODAL TỔNG QUAN CHƯƠNG TRÌNH -->
+<!-- MODAL TỔNG QUAN CHƯƠNG TRÌNH (THÊM NÚT XUẤT EXCEL) -->
 <div id="programOverviewModal" class="modal-overlay hidden" onclick="closeProgramOverviewModal()">
   <div class="modal-panel" onclick="event.stopPropagation()">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
       <div>
         <h3 id="ovProgTitle" style="margin:0; color:#1967d2;">Tổng quan chương trình</h3>
         <div id="ovProgMeta" class="muted" style="margin-top:3px;"></div>
       </div>
-      <button type="button" class="secondary action-btn" onclick="closeProgramOverviewModal()">✕ Đóng</button>
+      <div style="display:flex; gap:8px; width:auto;">
+        <button type="button" class="success action-btn" onclick="exportOverviewExcel()">📥 Xuất file Excel</button>
+        <button type="button" class="secondary action-btn" onclick="closeProgramOverviewModal()">✕ Đóng</button>
+      </div>
     </div>
 
     <div class="overview-summary-grid">
@@ -355,6 +423,7 @@
           <label>Chế độ *</label>
           <select id="mTrangThai">
             <option value="Đang hoạt động">🟢 Đang hoạt động</option>
+            <option value="Chờ duyệt">🔵 Chờ duyệt</option>
             <option value="Tạm nghỉ">🟡 Tạm nghỉ</option>
             <option value="Nghỉ luôn">🔴 Nghỉ luôn</option>
           </select>
@@ -449,6 +518,7 @@ function switchAdminTab(tabId, btn) {
   btn.classList.add('active');
 
   if (tabId === 'tabMembers') loadAllMembersMaster();
+  if (tabId === 'tabNewMembers') loadNewMemberRequests();
   if (tabId === 'tabCars') populateCarProgramSelect();
   if (tabId === 'tabAbsenceRequests') loadAbsenceRequestsAdmin();
   if (tabId === 'tabBulletinAdmin') loadAdminBulletins();
@@ -619,7 +689,7 @@ function exportAttendanceCSV() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `diem-danh-${currentSession}.csv`; a.click();
 }
 
-/* QUẢN LÝ CA VIÊN */
+/* QUẢN LÝ CA VIÊN (LỌC THEO BÈ, THÂM NIÊN, GIỚI TÍNH, TÔN GIÁO) */
 async function loadAllMembersMaster() {
   try {
     const r = await jsonp({ api: 'admin_members_list', password: adminPassword });
@@ -629,6 +699,20 @@ async function loadAllMembersMaster() {
     document.getElementById('memTotalActive').textContent = allMembersMaster.filter(m => m.trangThai === 'Đang hoạt động').length;
     document.getElementById('memTotalPaused').textContent = allMembersMaster.filter(m => m.trangThai === 'Tạm nghỉ').length;
     document.getElementById('memTotalQuit').textContent = allMembersMaster.filter(m => m.trangThai === 'Nghỉ luôn').length;
+    document.getElementById('memTotalPending').textContent = allMembersMaster.filter(m => m.trangThai === 'Chờ duyệt').length;
+
+    // Nạp danh sách tôn giáo hiện có vào bộ lọc
+    const relSet = new Set();
+    allMembersMaster.forEach(m => {
+      const rel = String(m.tonGiao || '').trim();
+      if (rel) relSet.add(rel);
+    });
+    const relSel = document.getElementById('memReligionFilter');
+    const prevRel = relSel.value;
+    relSel.innerHTML = '<option value="ALL">Tất cả tôn giáo</option>' +
+      Array.from(relSet).sort().map(rel => `<option value="${escapeHtml(rel)}">${escapeHtml(rel)}</option>`).join('');
+    if (Array.from(relSet).includes(prevRel)) relSel.value = prevRel;
+
     renderMembersTable();
   } catch(e) {}
 }
@@ -636,24 +720,44 @@ async function loadAllMembersMaster() {
 function renderMembersTable() {
   const q = (document.getElementById('memSearch').value || '').trim().toLowerCase();
   const stFilter = document.getElementById('memStatusFilter').value;
+  const beFilter = document.getElementById('memBeFilter').value;
+  const senFilter = document.getElementById('memSeniorityFilter').value;
+  const genFilter = document.getElementById('memGenderFilter').value;
+  const relFilter = document.getElementById('memReligionFilter').value;
+
   const list = allMembersMaster.filter(m => {
     const matchQ = !q || m.hoTen.toLowerCase().includes(q) || m.ma.toLowerCase().includes(q) || (m.sdt && m.sdt.includes(q)) || (m.nangKhieu && m.nangKhieu.toLowerCase().includes(q));
     const matchSt = (stFilter === 'ALL') || (m.trangThai === stFilter);
-    return matchQ && matchSt;
+    const matchBe = (beFilter === 'ALL') || (String(m.be || '').toLowerCase() === beFilter.toLowerCase());
+    const matchGen = (genFilter === 'ALL') || (String(m.gioiTinh || '').toLowerCase() === genFilter.toLowerCase());
+    const matchRel = (relFilter === 'ALL') || (String(m.tonGiao || '').trim().toLowerCase() === relFilter.toLowerCase());
+
+    const yrs = Number(m.thamNienNam || 0);
+    let matchSen = true;
+    if (senFilter === 'LT_1') matchSen = yrs < 1;
+    else if (senFilter === '1_PLUS') matchSen = yrs >= 1;
+    else if (senFilter === '2_PLUS') matchSen = yrs >= 2;
+    else if (senFilter === '3_PLUS') matchSen = yrs >= 3;
+
+    return matchQ && matchSt && matchBe && matchGen && matchRel && matchSen;
   });
+
   const wrap = document.getElementById('membersTableWrap');
   if (!list.length) { wrap.innerHTML = '<div class="muted" style="text-align:center; padding:20px;">Không có hồ sơ phù hợp.</div>'; return; }
 
-  wrap.innerHTML = `<table><thead><tr><th>Ca viên</th><th>Bè / Năng khiếu</th><th>SĐT</th><th>Chế độ</th><th>Thâm niên</th><th>Thao tác</th></tr></thead><tbody>${list.map(m => {
-    const stBadge = m.trangThai === 'Đang hoạt động'
-      ? '<span class="badge present">🟢 Đang hoạt động</span>'
-      : (m.trangThai === 'Tạm nghỉ' ? '<span class="badge permit">🟡 Tạm nghỉ</span>' : '<span class="badge danger-badge">🔴 Nghỉ luôn</span>');
+  wrap.innerHTML = `<table><thead><tr><th>Ca viên</th><th>Bè / Giới tính</th><th>Tôn giáo</th><th>SĐT</th><th>Chế độ</th><th>Thâm niên</th><th>Thao tác</th></tr></thead><tbody>${list.map(m => {
+    let stBadge = '<span class="badge danger-badge">🔴 Nghỉ luôn</span>';
+    if (m.trangThai === 'Đang hoạt động') stBadge = '<span class="badge present">🟢 Đang hoạt động</span>';
+    else if (m.trangThai === 'Chờ duyệt') stBadge = '<span class="badge pending-badge">🔵 Chờ duyệt</span>';
+    else if (m.trangThai === 'Tạm nghỉ') stBadge = '<span class="badge permit">🟡 Tạm nghỉ</span>';
+
     const daysText = (m.trangThai === 'Đang hoạt động' && m.soNgayThamGia !== null) ? `<div style="color:#166534; font-weight:700; font-size:11.5px;">⏱️ ${m.soNgayThamGia} ngày</div>` : '';
     const avatarHtml = m.anhDaiDien ? `<img src="${escapeHtml(m.anhDaiDien)}" class="avatar-mini">` : `<span class="avatar-mini">${escapeHtml(m.hoTen.substring(0, 2).toUpperCase())}</span>`;
 
     return `<tr>
       <td style="cursor:pointer;" onclick="viewAdminMemberCard('${m.ma}')"><div style="display:flex; align-items:center; gap:8px;">${avatarHtml}<div><div style="font-weight:700; color:#1967d2;">${escapeHtml((m.tenThanh ? m.tenThanh + ' ' : '') + m.hoTen)}</div><div class="muted" style="font-family:monospace; font-size:11px;">${escapeHtml(m.displayCode || m.ma)}</div></div></div></td>
-      <td><b>${escapeHtml(m.be)}</b><div class="muted">${escapeHtml(m.nangKhieu || '—')}</div></td>
+      <td><b>${escapeHtml(m.be)}</b><div class="muted">${escapeHtml(m.gioiTinh || '—')}</div></td>
+      <td>${escapeHtml(m.tonGiao || '—')}</td>
       <td>${escapeHtml(m.sdt || '—')}</td>
       <td>${stBadge}</td>
       <td><b>${Number(m.thamNienNam || 0)} năm</b>${daysText}</td>
@@ -728,7 +832,54 @@ async function saveMemberForm(e) {
   finally { btn.disabled = false; btn.textContent = 'Lưu hồ sơ'; }
 }
 
-/* DANH SÁCH CA VIÊN ĐĂNG KÝ THEO XE (CHỈ SỰ KIỆN / LƯU DIỄN, KHÔNG CÓ TẬP HÁT THƯỜNG KỲ) */
+/* DUYỆT CA VIÊN MỚI ĐĂNG KÝ */
+async function loadNewMemberRequests() {
+  const wrap = document.getElementById('newMembersRequestsWrap');
+  wrap.innerHTML = '<div class="muted">Đang tải danh sách đăng ký mới...</div>';
+  try {
+    const r = await jsonp({ api: 'admin_new_member_requests', password: adminPassword });
+    const list = r.list || [];
+    if (!list.length) {
+      wrap.innerHTML = '<div class="muted">Hiện không có hồ sơ ca viên mới nào đang chờ duyệt.</div>';
+      return;
+    }
+    wrap.innerHTML = list.map(m => {
+      const avHtml = m.anhDaiDien
+        ? `<img src="${escapeHtml(m.anhDaiDien)}" class="avatar-mini" style="width:46px;height:46px;">`
+        : `<span class="avatar-mini" style="width:46px;height:46px;">${escapeHtml(m.hoTen.substring(0, 2).toUpperCase())}</span>`;
+      return `<div class="program-item">
+        <div style="display:flex; align-items:center; gap:10px;">
+          ${avHtml}
+          <div>
+            <h4 style="margin:0 0 3px;">${escapeHtml((m.tenThanh ? m.tenThanh + ' ' : '') + m.hoTen)} <span class="badge pending-badge">${escapeHtml(m.ma)}</span></h4>
+            <div class="muted">Bè: <b>${escapeHtml(m.be)}</b> (${escapeHtml(m.gioiTinh)}) · Tôn giáo: <b>${escapeHtml(m.tonGiao || '—')}</b> · SĐT: <b>${escapeHtml(m.sdt || '—')}</b></div>
+            <div class="muted">Năng khiếu: ${escapeHtml(m.nangKhieu || '—')} · Sinh nhật: ${escapeHtml(m.ngaySinh || '—')} · Bổn mạng: ${escapeHtml(m.ngayBonMang || '—')}</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="success action-btn" onclick="reviewNewMember('${escapeHtml(m.ma)}', 'APPROVE')">✓ Duyệt cho đăng nhập</button>
+          <button type="button" class="danger action-btn" onclick="reviewNewMember('${escapeHtml(m.ma)}', 'REJECT')">✕ Từ chối</button>
+        </div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    wrap.innerHTML = `<div class="muted">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+async function reviewNewMember(ma, decision) {
+  const msg = decision === 'APPROVE'
+    ? `Xác nhận DUYỆT hồ sơ ca viên mới ${ma} để cấp quyền đăng nhập?`
+    : `Xác nhận TỪ CHỐI và xóa hồ sơ đăng ký mới ${ma}?`;
+  if (!confirm(msg)) return;
+  const r = await jsonp({ api: 'admin_review_new_member', password: adminPassword, ma, decision });
+  if (!r.success) return alert(r.message);
+  alert('✅ ' + r.message);
+  await loadNewMemberRequests();
+  await loadAllMembersMaster();
+}
+
+/* DANH SÁCH CA VIÊN ĐĂNG KÝ THEO XE (LỌC ĐIỂM ĐÓN + XUẤT EXCEL) */
 let currentCarRosterData = null;
 
 function isEventProgram(p) {
@@ -760,6 +911,17 @@ async function loadCarRosterAdmin() {
     const r = await jsonp({ api: 'admin_car_roster', password: adminPassword, maBuoi });
     if (!r.success) { area.innerHTML = `<div class="muted">${r.message}</div>`; return; }
     currentCarRosterData = r;
+
+    // Nạp danh sách các điểm đón thực tế vào bộ lọc điểm đón
+    const pickupSet = new Set();
+    (r.passengers || []).forEach(p => {
+      const dd = String(p.diem_don || '').trim();
+      if (dd) pickupSet.add(dd);
+    });
+    const pickupSel = document.getElementById('carPickupFilter');
+    pickupSel.innerHTML = '<option value="ALL">Tất cả điểm đón</option>' +
+      Array.from(pickupSet).sort().map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+
     renderCarRosterAdmin();
   } catch(e) { area.innerHTML = `<div class="muted">${e.message}</div>`; }
 }
@@ -770,19 +932,25 @@ function renderCarRosterAdmin() {
   const area = document.getElementById('carRosterPrintArea');
   const numCars = data.buoi.soXe || 1;
   const seatsPerCar = data.buoi.soChoMoiXe || 45;
-  const passengers = data.passengers || [];
+  const allPassengers = data.passengers || [];
+  const pickupFilter = document.getElementById('carPickupFilter').value;
+  const passengers = pickupFilter === 'ALL'
+    ? allPassengers
+    : allPassengers.filter(p => String(p.diem_don || '').trim() === pickupFilter);
+
   const leaderMap = data.buoi.truongXeMap || {};
 
   let html = `<div style="margin-bottom:12px; font-weight:700; color:#111827;">
-    Chương trình: ${escapeHtml(data.buoi.tenBuoi)} • Ngày: ${escapeHtml(data.buoi.ngay)} • Tổng xe: ${numCars} (${seatsPerCar} chỗ/xe) • Tổng hành khách (ĐI): ${passengers.length}
+    Chương trình: ${escapeHtml(data.buoi.tenBuoi)} • Ngày: ${escapeHtml(data.buoi.ngay)} • Tổng xe: ${numCars} (${seatsPerCar} chỗ/xe) • Hành khách hiển thị: ${passengers.length}
   </div>`;
 
   for (let carNum = 1; carNum <= numCars; carNum++) {
+    const fullListOnCar = allPassengers.filter(p => Number(p.so_xe_phan) === carNum || (!p.so_xe_phan && carNum === 1));
     const listOnCar = passengers.filter(p => Number(p.so_xe_phan) === carNum || (!p.so_xe_phan && carNum === 1));
     const leaderCode = leaderMap[String(carNum)] || '';
-    const leaderObj = listOnCar.find(p => p.ma_ca_vien === leaderCode);
+    const leaderObj = fullListOnCar.find(p => p.ma_ca_vien === leaderCode);
 
-    const candidateOptions = listOnCar.map(p =>
+    const candidateOptions = fullListOnCar.map(p =>
       `<option value="${escapeHtml(p.ma_ca_vien)}" ${p.ma_ca_vien === leaderCode ? 'selected' : ''}>${escapeHtml(p.ho_ten)} (${escapeHtml(p.ma_ca_vien)} • ${escapeHtml(p.be || '')})</option>`
     ).join('');
 
@@ -790,7 +958,7 @@ function renderCarRosterAdmin() {
       <div class="car-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
           <div>
-            <h4 style="margin:0; color:#1967d2;">🚌 XE ${carNum} (${listOnCar.length}/${seatsPerCar} chỗ)</h4>
+            <h4 style="margin:0; color:#1967d2;">🚌 XE ${carNum} (${fullListOnCar.length}/${seatsPerCar} chỗ)</h4>
             <div style="font-size:12.5px; margin-top:3px;">👑 Trưởng xe: <b>${leaderObj ? escapeHtml(leaderObj.ho_ten + ' (' + leaderObj.ma_ca_vien + ')') : 'Chưa chỉ định'}</b></div>
           </div>
           <div class="no-print" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; width:auto;">
@@ -833,7 +1001,7 @@ function renderCarRosterAdmin() {
                     </select>
                   </td>
                 </tr>`;
-              }).join('') : '<tr><td colspan="6" class="muted">Chưa có hành khách nào trên xe này.</td></tr>'}
+              }).join('') : '<tr><td colspan="6" class="muted">Không có hành khách phù hợp bộ lọc trên xe này.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -842,6 +1010,48 @@ function renderCarRosterAdmin() {
   }
 
   area.innerHTML = html;
+}
+
+function exportCarRosterExcel() {
+  if (!currentCarRosterData) return alert('Chưa có dữ liệu xe để xuất.');
+  const data = currentCarRosterData;
+  const numCars = data.buoi.soXe || 1;
+  const allPassengers = data.passengers || [];
+  const pickupFilter = document.getElementById('carPickupFilter').value;
+  const passengers = pickupFilter === 'ALL'
+    ? allPassengers
+    : allPassengers.filter(p => String(p.diem_don || '').trim() === pickupFilter);
+  const leaderMap = data.buoi.truongXeMap || {};
+
+  const wb = XLSX.utils.book_new();
+  const rows = [
+    ['DANH SÁCH PHÂN XE - ' + (data.buoi.tenBuoi || '')],
+    ['Ngày: ' + (data.buoi.ngay || ''), 'Điểm đón lọc: ' + (pickupFilter === 'ALL' ? 'Tất cả' : pickupFilter)],
+    [],
+    ['Xe số', 'STT', 'Mã ca viên', 'Họ và tên', 'Bè', 'SĐT', 'Vai trò trên xe', 'Điểm đón']
+  ];
+
+  for (let carNum = 1; carNum <= numCars; carNum++) {
+    const listOnCar = passengers.filter(p => Number(p.so_xe_phan) === carNum || (!p.so_xe_phan && carNum === 1));
+    const leaderCode = leaderMap[String(carNum)] || '';
+    listOnCar.forEach((p, idx) => {
+      const isLeader = p.ma_ca_vien === leaderCode || Number(p.la_truong_xe || 0) === 1;
+      rows.push([
+        'Xe ' + carNum,
+        idx + 1,
+        p.ma_ca_vien,
+        p.ho_ten,
+        p.be || '',
+        p.sdt || '',
+        isLeader ? 'Trưởng xe' : 'Thành viên',
+        p.diem_don || ''
+      ]);
+    });
+  }
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb, ws, 'DanhSachTheoXe');
+  XLSX.writeFile(wb, `DanhSach_TheoXe_${data.buoi.maBuoi || 'SCYC'}.xlsx`);
 }
 
 async function assignLeaderForCar(carNum) {
@@ -865,7 +1075,7 @@ async function movePassengerToCar(ma, xeMoi) {
 
 function printCarRoster() { window.print(); }
 
-/* DUYỆT XIN VẮNG */
+/* DUYỆT XIN VẮNG + NÚT XÓA TẤT CẢ */
 async function loadAbsenceRequestsAdmin() {
   const wrap = document.getElementById('absenceRequestsWrap');
   try {
@@ -892,6 +1102,18 @@ async function loadAbsenceRequestsAdmin() {
   } catch(e) { wrap.innerHTML = `<div class="muted">${e.message}</div>`; }
 }
 
+async function clearAllAbsenceRequests() {
+  if (!confirm('Bạn có chắc chắn muốn XÓA TẤT CẢ các thông báo / yêu cầu xin duyệt nghỉ hiện có?')) return;
+  try {
+    const r = await jsonp({ api: 'admin_clear_all_absence_requests', password: adminPassword });
+    if (!r.success) return alert(r.message);
+    alert('✅ ' + r.message);
+    await loadAbsenceRequestsAdmin();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
 async function reviewAbsence(id, decision) {
   const confirmMsg = decision === 'APPROVED' ? 'Xác nhận DUYỆT yêu cầu này?' : 'Xác nhận KHÔNG DUYỆT yêu cầu này?';
   if (!confirm(confirmMsg)) return;
@@ -903,7 +1125,7 @@ async function reviewAbsence(id, decision) {
   await loadAttendanceData();
 }
 
-/* CHƯƠNG TRÌNH & TỔNG QUAN CHƯƠNG TRÌNH */
+/* CHƯƠNG TRÌNH & TỔNG QUAN CHƯƠNG TRÌNH + XUẤT EXCEL */
 async function loadProgramsList() {
   try {
     const r = await jsonp({ api: 'registration_programs' });
@@ -934,6 +1156,8 @@ function renderProgramList() {
 }
 
 let overviewRows = [];
+let overviewProgramMeta = {};
+
 async function openProgramOverview(encodedMaBuoi) {
   const maBuoi = decodeURIComponent(encodedMaBuoi);
   document.getElementById('programOverviewModal').classList.remove('hidden');
@@ -947,9 +1171,9 @@ async function openProgramOverview(encodedMaBuoi) {
       document.getElementById('ovTableWrap').innerHTML = `<div class="muted">${escapeHtml(r.message)}</div>`;
       return;
     }
-    const p = r.program || {};
-    document.getElementById('ovProgTitle').textContent = `Tổng quan: ${p.tenBuoi || ''}`;
-    document.getElementById('ovProgMeta').textContent = `${p.ngay || ''} ${p.gio ? '· ' + p.gio : ''} ${p.diaDiem ? '· ' + p.diaDiem : ''}`;
+    overviewProgramMeta = r.program || {};
+    document.getElementById('ovProgTitle').textContent = `Tổng quan: ${overviewProgramMeta.tenBuoi || ''}`;
+    document.getElementById('ovProgMeta').textContent = `${overviewProgramMeta.ngay || ''} ${overviewProgramMeta.gio ? '· ' + overviewProgramMeta.gio : ''} ${overviewProgramMeta.diaDiem ? '· ' + overviewProgramMeta.diaDiem : ''}`;
 
     overviewRows = r.rows || [];
     const cntDi = overviewRows.filter(x => x.trangThaiDangKy === 'ĐI').length;
@@ -978,11 +1202,11 @@ function closeProgramOverviewModal() {
   document.getElementById('programOverviewModal').classList.add('hidden');
 }
 
-function renderOverviewRows() {
+function getFilteredOverviewRows() {
   const q = (document.getElementById('ovSearchInput').value || '').trim().toLowerCase();
   const sf = document.getElementById('ovStatusFilter').value;
 
-  const filtered = overviewRows.filter(x => {
+  return overviewRows.filter(x => {
     const mq = !q || [x.hoTen, x.be, x.ma].join(' ').toLowerCase().includes(q);
     if (!mq) return false;
     if (sf === 'ALL') return true;
@@ -995,7 +1219,10 @@ function renderOverviewRows() {
     if (sf === 'CHƯA ĐIỂM DANH') return !x.daDiemDanh;
     return true;
   });
+}
 
+function renderOverviewRows() {
+  const filtered = getFilteredOverviewRows();
   document.getElementById('ovTableWrap').innerHTML = filtered.length
     ? `<table><thead><tr><th>#</th><th>Họ và tên</th><th>Bè</th><th>Đăng ký</th><th>Điểm danh</th></tr></thead><tbody>${filtered.map((x, idx) => `
       <tr>
@@ -1007,6 +1234,37 @@ function renderOverviewRows() {
       </tr>
     `).join('')}</tbody></table>`
     : '<div class="muted" style="padding:18px; text-align:center;">Không có dữ liệu phù hợp bộ lọc.</div>';
+}
+
+function exportOverviewExcel() {
+  const list = getFilteredOverviewRows();
+  if (!list.length) return alert('Không có dữ liệu để xuất.');
+  const wb = XLSX.utils.book_new();
+  const rows = [
+    ['TỔNG QUAN CHƯƠNG TRÌNH: ' + (overviewProgramMeta.tenBuoi || '')],
+    ['Ngày: ' + (overviewProgramMeta.ngay || ''), 'Giờ: ' + (overviewProgramMeta.gio || '')],
+    [],
+    ['STT', 'Mã ca viên', 'Họ và tên', 'Bè', 'SĐT', 'Trạng thái đăng ký', 'Điểm đón', 'Xe số', 'Trạng thái điểm danh', 'Thời gian điểm danh']
+  ];
+
+  list.forEach((x, idx) => {
+    rows.push([
+      idx + 1,
+      x.ma,
+      x.hoTen,
+      x.be || '',
+      x.sdt || '',
+      x.trangThaiDangKy || 'CHƯA ĐĂNG KÝ',
+      x.diemDon || '',
+      x.soXePhan ? ('Xe ' + x.soXePhan) : '',
+      x.daDiemDanh ? 'Đã điểm danh' : 'Chưa điểm danh',
+      x.thoiGianDiemDanh || ''
+    ]);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb, ws, 'TongQuan');
+  XLSX.writeFile(wb, `TongQuan_${overviewProgramMeta.maBuoi || 'ChuongTrinh'}.xlsx`);
 }
 
 function toggleProgFormMode() {
