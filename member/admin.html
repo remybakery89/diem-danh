@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bàn Quản Trị - SCYC</title>
+  <title>SCYC~YÊU THƯƠNG ĐỂ PHỤC VỤ</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
     :root { --primary: #1967d2; --bg: #f3f4f6; --text: #111827; --card: #ffffff; --border: #e5e7eb; }
@@ -105,18 +105,18 @@
 
 <div class="wrap">
   <div id="loginScreen" class="login-box">
-    <div class="login-icon">🔐</div>
-    <h2>Quản Trị Trung Tâm</h2>
-    <p class="muted">Nhập mật khẩu quản trị để truy cập dữ liệu</p>
+    <div class="login-icon">❤️</div>
+    <h2>HELLO CỤC DÀNG</h2>
+    <p class="muted">Nhập mật khẩu đi nè</p>
     <input type="password" id="adminPassword" placeholder="Mật khẩu Admin" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginAdmin()">
-    <button class="primary" id="loginBtn" style="margin-top:10px" onclick="loginAdmin()">Đăng nhập</button>
+    <button class="primary" id="loginBtn" style="margin-top:10px" onclick="loginAdmin()">Vào thôi</button>
     <div id="loginErr" style="color:#dc2626; font-size:13px; margin-top:8px;"></div>
   </div>
 
   <div id="adminApp" class="hidden">
     <div class="admin-header">
       <div>
-        <h2 style="margin:0;">⚙️ SCYC Admin Hub</h2>
+        <h2 style="margin:0;">SCYC ADMIN</h2>
         <span class="muted" id="currentSessionLabel">Đang tải...</span>
       </div>
       <div style="display:flex; gap:6px; width:auto;">
@@ -127,11 +127,11 @@
 
     <!-- CÁC NÚT CHUYỂN MỤC TRÊN MÀN HÌNH -->
     <div class="nav-buttons-grid">
-      <button type="button" class="nav-action-btn active" onclick="switchAdminTab('tabAttendance', this)">📊 Điểm Danh & Chuyên Cần</button>
+      <button type="button" class="nav-action-btn active" onclick="switchAdminTab('tabAttendance', this)">📊Chuyên cần</button>
       <button type="button" class="nav-action-btn" onclick="switchAdminTab('tabMembers', this)">👥 Quản Lý Ca Viên</button>
       <button type="button" class="nav-action-btn" onclick="switchAdminTab('tabNewMembers', this)">🆕 Duyệt Ca Viên Mới</button>
-      <button type="button" class="nav-action-btn" onclick="switchAdminTab('tabCars', this)">🚌 Danh Sách Theo Xe</button>
-      <button type="button" class="nav-action-btn" onclick="switchAdminTab('tabAbsenceRequests', this)">🙋 Duyệt Xin Vắng</button>
+      <button type="button" class="nav-action-btn" onclick="switchAdminTab('tabCars', this)">🚌 Danh Sách Chia Xe</button>
+      <button type="button" class="nav-action-btn" onclick="switchAdminTab('tabAbsenceRequests', this)">🙋 Duyệt Vắng/Nghỉ</button>
       <button type="button" class="nav-action-btn" onclick="switchAdminTab('tabPrograms', this)">📅 Quản Lý Chương Trình</button>
       <button type="button" class="nav-action-btn" onclick="switchAdminTab('tabBulletinAdmin', this)">📢 Đăng thông báo</button>
     </div>
@@ -139,10 +139,10 @@
     <!-- TAB 1: ĐIỂM DANH -->
     <div id="tabAttendance" class="tab-content">
       <div class="card">
-        <label>📅 Chọn buổi làm việc</label>
+        <label>📅 Chọn buổi tập hát/chương trìnhc</label>
         <select id="sessionSelect" onchange="changeAttendanceSession()"></select>
         <div style="display:flex; gap:8px; margin-top:8px;">
-          <button type="button" class="primary action-btn" onclick="showSessionQRModal()">📱 Hiện QR Buổi Cho Ca Viên Quét</button>
+          <button type="button" class="primary action-btn" onclick="showSessionQRModal()">📱 QR Để Ca Viên Quét</button>
         </div>
         <div id="tapHatNotice" style="margin-top:8px;"></div>
       </div>
